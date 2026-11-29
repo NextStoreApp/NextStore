@@ -175,7 +175,7 @@
                         </connections>
                     </collectionView>
                     <navigationItem key="navigationItem" title="Sources" largeTitleDisplayMode="always" id="Noh-fc-wch">
-                        <barButtonItem key="leftBarButtonItem" systemItem="add" id="y96-Ve-1gW">
+                        <barButtonItem key="rightBarButtonItem" systemItem="add" id="y96-Ve-1gW">
                             <connections>
                                 <segue destination="i15-Jk-F75" kind="presentation" identifier="addSource" id="FGe-k6-H7c"/>
                             </connections>

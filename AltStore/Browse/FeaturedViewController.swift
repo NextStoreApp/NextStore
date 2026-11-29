@@ -102,6 +102,8 @@ class FeaturedViewController: UICollectionViewController
         self.navigationItem.hidesSearchBarWhenScrolling = true
         
         self.navigationItem.largeTitleDisplayMode = .always
+
+        self.navigationItem.rightBarButtonItem = UIBarButtonItem(title: NSLocalizedString("Sources", comment: ""), style: .plain, target: self, action: #selector(showSources(_:)))
         #endif
     }
     
@@ -115,6 +117,13 @@ class FeaturedViewController: UICollectionViewController
 
 private extension FeaturedViewController
 {
+    #if os(iOS)
+    @objc func showSources(_ sender: UIBarButtonItem)
+    {
+        (self.tabBarController as? TabBarController)?.presentSources(sender)
+    }
+    #endif
+
     class func makeLayout() -> UICollectionViewCompositionalLayout
     {
         let config = UICollectionViewCompositionalLayoutConfiguration()
