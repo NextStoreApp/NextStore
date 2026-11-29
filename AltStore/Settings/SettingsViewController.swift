@@ -68,7 +68,7 @@ extension SettingsViewController
     private enum CustomizationRow: Int, CaseIterable
     {
         case appIcon
-        case userCustomizations
+        case themeManager
     }
 
     private enum DataAndStorageRow: Int, CaseIterable
@@ -83,23 +83,15 @@ extension SettingsViewController
         case healthCheck
         case errorLog
         case refreshAttempts
+        case appOptions
     }
 
     private enum ConnectionAndServersRow: Int, CaseIterable
     {
         case connectionConfig
-        case anisetteServers
+        case anisette
         case refreshSideJITServer
         case networkDiscovery
-
-        static var allCases: [ConnectionAndServersRow] {
-            var rows: [ConnectionAndServersRow] = [.connectionConfig]
-            if !UserDefaults.standard.useOnDeviceAnisette {
-                rows.append(.anisetteServers)
-            }
-            rows.append(contentsOf: [.refreshSideJITServer, .networkDiscovery])
-            return rows
-        }
     }
 
     private enum SigningAndProvisioningRow: Int, CaseIterable
@@ -556,7 +548,7 @@ private extension SettingsViewController
             }
             else
             {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Personalize your SideStore experience by choosing an alternate app icon.", comment: "")
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Personalize SideStore by changing the app icon or theme.", comment: "")
             }
             
         case .dataAndStorage:
@@ -940,19 +932,12 @@ private extension SettingsViewController
 
 extension SettingsViewController
 {
-    private func storyboardIndexPath(for indexPath: IndexPath) -> IndexPath {
-        guard Section.allCases[indexPath.section] == .connectionAndServers else { return indexPath }
-        let row = ConnectionAndServersRow.allCases[indexPath.row]
-        return IndexPath(row: row.rawValue, section: indexPath.section)
-    }
-
     override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat
     {
         if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
             return AccountVerificationRow.preferredHeight
         }
-        let effectiveIndexPath = self.storyboardIndexPath(for: indexPath)
-        return super.tableView(tableView, heightForRowAt: effectiveIndexPath)
+        return super.tableView(tableView, heightForRowAt: indexPath)
     }
 
     override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath)
@@ -974,8 +959,7 @@ extension SettingsViewController
         if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
             return 0
         }
-        let effectiveIndexPath = self.storyboardIndexPath(for: indexPath)
-        return super.tableView(tableView, indentationLevelForRowAt: effectiveIndexPath)
+        return super.tableView(tableView, indentationLevelForRowAt: indexPath)
     }
     
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int
@@ -987,7 +971,6 @@ extension SettingsViewController
         case .signIn: return (self.activeTeam == nil) ? 1 : 0
         case .account: return (self.activeTeam == nil) ? 0 : (self.accountStatus == .completed ? 3 : 4)
         case .appRefresh: return AppRefreshRow.allCases.count
-        case .connectionAndServers: return ConnectionAndServersRow.allCases.count
         case .signingAndProvisioning: return SigningAndProvisioningRow.allCases.count
         default: return super.tableView(tableView, numberOfRowsInSection: section.rawValue)
         }
@@ -1003,8 +986,7 @@ extension SettingsViewController
             return cell
         }
         
-        let effectiveIndexPath = self.storyboardIndexPath(for: indexPath)
-        let cell = super.tableView(tableView, cellForRowAt: effectiveIndexPath)
+        let cell = super.tableView(tableView, cellForRowAt: indexPath)
         
         if Section.allCases[indexPath.section] == .account {
             if indexPath.row == 2 {
@@ -1100,6 +1082,21 @@ extension SettingsViewController
 
 extension SettingsViewController
 {
+    private func showAnisetteServers()
+    {
+        let anisetteServersView = AnisetteServersView(
+            selected: UserDefaults.standard.menuAnisetteURL,
+            onResetAdiPb: { [weak self] in
+                guard let self = self else { return }
+                ToastView(text: "Cleared adi.pb!", detailText: "You will need to log back into Apple ID in SideStore.")
+                    .show(in: self)
+            }
+        )
+
+        let vc = UIHostingController(rootView: anisetteServersView)
+        self.prepare(for: UIStoryboardSegue(identifier: "anisetteServers", source: self, destination: vc), sender: nil)
+    }
+
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath)
     {
         let section = Section.allCases[indexPath.section]
@@ -1131,13 +1128,11 @@ extension SettingsViewController
             switch row
             {
             case .appIcon: break
-            case .userCustomizations:
-                let userCustomizationsView = UserCustomizationsView()
-                let vc = UIHostingController(rootView: userCustomizationsView)
+            case .themeManager:
+                let vc = UIHostingController(rootView: ThemePickerView())
                 vc.view.backgroundColor = .settingsBackground
-                vc.title = NSLocalizedString("User Customizations", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
-                
+                self.navigationController?.pushViewController(vc, animated: true)
+
             }
 
         case .dataAndStorage:
@@ -1197,6 +1192,13 @@ extension SettingsViewController
 
             case .errorLog: break
             case .refreshAttempts: break
+            case .appOptions:
+                let userCustomizationsView = UserCustomizationsView()
+                let vc = UIHostingController(rootView: userCustomizationsView)
+                vc.view.backgroundColor = .settingsBackground
+                vc.title = NSLocalizedString("App Options", comment: "")
+                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
+
             }
 
         case .betaTesting: break
@@ -1218,18 +1220,11 @@ extension SettingsViewController
 
                 navigationController?.pushViewController(vc, animated: true)
 
-            case .anisetteServers:
-                let anisetteServersView = AnisetteServersView(
-                    selected: UserDefaults.standard.menuAnisetteURL,
-                    onResetAdiPb: { [weak self] in
-                        guard let self = self else { return }
-                        ToastView(text: "Cleared adi.pb!", detailText: "You will need to log back into Apple ID in SideStore.")
-                            .show(in: self)
-                    }
-                )
-                
-                let vc = UIHostingController(rootView: anisetteServersView)
-                self.prepare(for: UIStoryboardSegue(identifier: "anisetteServers", source: self, destination: vc), sender: nil)
+            case .anisette:
+                let view = AnisetteSettingsView(showServers: { [weak self] in self?.showAnisetteServers() })
+                let vc = UIHostingController(rootView: view)
+                vc.view.backgroundColor = .settingsBackground
+                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
 
             case .refreshSideJITServer:
                 let jitConfigView = SideJITServerConfigView()

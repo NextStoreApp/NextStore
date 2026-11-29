@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apple ID sign-in: new anisette defaults (Mac server, Mac OS X client info), automatic client-info normalization, automatic adi.pb re-provisioning when the client identity changes, and Mac-only server failover.
 
 ### Changed
+- Group Settings by purpose and move Anisette servers under Connection & Servers > Anisette.
 - On iOS, manage sources from the Sources button in Browse instead of a separate tab.
 - Pairing File Management: Set as Preferred button at the bottom of each card, with a confirmation that warns when the protocol is not recommended for this iOS version.
 - Pairing File Management: the protocol recommended for this iOS version is now listed first (Remote Pairing on iOS 17+, Lockdown on older versions).
