@@ -14,35 +14,61 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TITLE: Upstream SideStore changes to review
+      TITLE: Upstream watch
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Collect new upstream commits
+      - name: Collect new SideStore commits to review
         run: |
           last=$(tr -d '[:space:]' < .github/upstream-sync.txt)
           git fetch https://github.com/SideStore/SideStore.git develop
           git log --reverse --format='- [%h](https://github.com/SideStore/SideStore/commit/%H) %s (%an, %ad)' --date=short "${last}..FETCH_HEAD" > commits.md
-          if [ ! -s commits.md ]; then
-            echo "No new upstream commits."
-            exit 0
-          fi
           {
-            cat commits.md
+            echo "## SideStore/SideStore commits to review"
             echo
-            echo 'After review, update `.github/upstream-sync.txt` to the newest reviewed commit.'
+            if [ -s commits.md ]; then
+              cat commits.md
+              echo
+              echo "After review, update \`.github/upstream-sync.txt\` to the newest reviewed commit."
+            else
+              echo "No new upstream commits since \`${last}\`."
+            fi
+          } > review-section.md
+
+      - name: Collect weekly digest of watched repositories
+        run: python3 scripts/upstream_watch.py > digest-section.md
+
+      - name: Compose issue body
+        run: |
+          week=$(date -u -d '7 days ago' +%Y-%m-%d)
+          today=$(date -u +%Y-%m-%d)
+          {
+            echo "Activity in repositories relevant to NextStore (sign-in, pairing, anisette,"
+            echo "device communication, sideloading). Updated weekly. Nothing here is applied"
+            echo "automatically — this is review material only. Interesting fixes are cherry-picked"
+            echo "only as small reviewed changes."
+            echo
+            echo "**Window:** ${week} → ${today}"
+            echo
+            echo "---"
+            echo
+            cat review-section.md
+            echo
+            echo "---"
+            echo
+            echo "## Weekly digest"
+            echo
+            cat digest-section.md
           } > body.md
-          echo "has_changes=true" >> "$GITHUB_ENV"
 
       - name: Create or update issue
-        if: env.has_changes == 'true'
         run: |
-          gh label create upstream-sync --repo "$GITHUB_REPOSITORY" --description "Upstream SideStore changes to review" 2>/dev/null || true
-          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --label upstream-sync --state open --json number --jq '.[0].number // empty')
+          gh label create upstream-watch --repo "$GITHUB_REPOSITORY" --description "Upstream repositories weekly watch digest" 2>/dev/null || true
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --label upstream-watch --state open --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then
             gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file body.md
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --label upstream-sync --title "$TITLE" --body-file body.md
+            gh issue create --repo "$GITHUB_REPOSITORY" --label upstream-watch --title "$TITLE" --body-file body.md
           fi
