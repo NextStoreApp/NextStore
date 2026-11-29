@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Pairing File Management: Set as Preferred button at the bottom of each card, with a confirmation that warns when the protocol is not recommended for this iOS version.
+- Pairing File Management: the protocol recommended for this iOS version is now listed first (Remote Pairing on iOS 17+, Lockdown on older versions).
 - Release channels: rolling Nightly, numbered Beta, Stable promoted from a tested beta.
 - Upstream watch: the weekly issue now also digests 14 related repositories (AltStore, iloader, isideload, SideInstaller, pymobiledevice3, anisette servers and others), not just new SideStore commits.
 - Forked from SideStore develop @ 4f3d18d9 (2026-11-06).

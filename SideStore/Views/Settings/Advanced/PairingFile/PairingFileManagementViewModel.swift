@@ -12,6 +12,7 @@ import SwiftUI
 import Combine
 import UniformTypeIdentifiers
 import MinimuxerCommon
+import NextStoreKit
 
 @MainActor
 public final class PairingFileManagementViewModel: ObservableObject {
@@ -41,7 +42,19 @@ public final class PairingFileManagementViewModel: ObservableObject {
     @Published public var isActivating: Bool = false
     @Published public var pendingPreferred: PairingProtocol? = nil
 
-    public let supportedProtocols: [PairingProtocol] = [.lockdown, .rppairing]
+    /// Display order of the pairing cards: the protocol recommended for this iOS
+    /// version comes first (Remote Pairing on iOS 17+, Lockdown below).
+    public var supportedProtocols: [PairingProtocol] {
+        let supportsRemote = ProcessInfo.processInfo.isOperatingSystemAtLeast(
+            OperatingSystemVersion(majorVersion: 17, minorVersion: 0, patchVersion: 0)
+        )
+        switch PairingSelection.recommended(supportsRemotePairing: supportsRemote) {
+        case .rppairing:
+            return [.rppairing, .lockdown]
+        case .lockdown:
+            return [.lockdown, .rppairing]
+        }
+    }
 
     public var allowedPairingTypes: [UTType] {
         PairingFileManager.supportedContentTypes
