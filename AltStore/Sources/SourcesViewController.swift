@@ -35,6 +35,16 @@ final class SourcesViewController: UICollectionViewController
     
     private weak var _installingApp: StoreApp?
     
+    private var hasAppeared = false
+
+    private var addSourceButton: UIBarButtonItem? {
+        #if os(tvOS)
+        return self.navigationItem.leftBarButtonItem
+        #else
+        return self.navigationItem.rightBarButtonItem
+        #endif
+    }
+
     private var placeholderView: PlaceholderView!
     private var placeholderViewButton: UIButton!
     private var placeholderViewCenterYConstraint: NSLayoutConstraint!
@@ -43,20 +53,22 @@ final class SourcesViewController: UICollectionViewController
     {
         super.viewDidLoad()
         
-        // Ensure large titles
-        #if !os(tvOS)
-        navigationController?.navigationBar.prefersLargeTitles = true
-        navigationItem.largeTitleDisplayMode = .automatic
+        #if os(iOS)
+        self.navigationItem.largeTitleDisplayMode = .always
         #endif
 
         // Set title
         navigationItem.title = "Sources"
+        #if os(tvOS)
         navigationController?.navigationBar.layoutMargins.left = 20
+        #endif
         
         let layout = self.makeLayout()
         self.collectionView.collectionViewLayout = layout
         
+        #if os(tvOS)
         self.navigationController?.view.tintColor = .altPrimary
+        #endif
         
         self.collectionView.register(AppBannerCollectionViewCell.self, forCellWithReuseIdentifier: CellContentGenericCellIdentifier)
         
@@ -113,9 +125,18 @@ final class SourcesViewController: UICollectionViewController
     {
         super.viewDidAppear(animated)
         
+        self.hasAppeared = true
+
         self.handleAddSourceDeepLink()
     }
     
+    override func viewWillDisappear(_ animated: Bool)
+    {
+        super.viewWillDisappear(animated)
+
+        self.hasAppeared = false
+    }
+
     override func viewDidLayoutSubviews() 
     {
         super.viewDidLayoutSubviews()
@@ -336,12 +357,12 @@ private extension SourcesViewController
     func handleAddSourceDeepLink()
     {
         Task {
-            guard let url = self.deepLinkSourceURL, self.view.window != nil else { return }
+            guard let url = self.deepLinkSourceURL, self.hasAppeared else { return }
             
             // Only handle deep link once.
             self.deepLinkSourceURL = nil
             
-            self.navigationItem.leftBarButtonItem?.isIndicatingActivity = true
+            self.addSourceButton?.isIndicatingActivity = true
             
             func finish(_ result: Result<Void, Error>)
             {
@@ -360,7 +381,7 @@ private extension SourcesViewController
                         self.present(error.withLocalizedTitle(NSLocalizedString("Unable to Add Source", comment: "")))
                     }
                     
-                    self.navigationItem.leftBarButtonItem?.isIndicatingActivity = false
+                    self.addSourceButton?.isIndicatingActivity = false
                 }
             }
             
