@@ -26,16 +26,16 @@ extension SettingsViewController
     {
         case signIn
         case account
-        case patreon
-        case display
         case appRefresh
-        case instructions
+        case customization
+        case dataAndStorage
         case techyThings
-        case credits
         case betaTesting
-        case advancedSettings
-        case diagnostics    // diagnostics section, will be enabled on release builds only on swipe down with 3 fingers 3 times
-        // case macDirtyCow
+        case connectionAndServers
+        case signingAndProvisioning
+        case diagnostics
+        case helpAndSupport
+        case credits
     }
     
     private enum AppRefreshRow: Int, CaseIterable
@@ -65,44 +65,56 @@ extension SettingsViewController
         case softwareLicenses
     }
     
+    private enum CustomizationRow: Int, CaseIterable
+    {
+        case appIcon
+        case userCustomizations
+    }
+
+    private enum DataAndStorageRow: Int, CaseIterable
+    {
+        case storageExplorer
+        case backupAndRestore
+        case clearCache
+    }
+
     private enum TechyThingsRow: Int, CaseIterable
     {
         case healthCheck
         case errorLog
-        case storageExplorer
-        case clearCache
+        case refreshAttempts
     }
-    private enum AdvancedSettingsRow: Int, CaseIterable
-    {
-        case sendFeedback           // row 0 - Send Feedback
-        case refreshAttempts        // row 1 - View Refresh Attempts
-        case refreshSideJITServer   // row 2 - SideJITServer
-        case pairingFileManagement  // row 3 - Pairing File Management
-        case anisetteServers        // row 4 - Anisette Servers
-        case connectionConfig       // row 5 - Connection Configuration
-        case networkDiscovery       // row 6 - Network Discovery
-        case developerServices      // row 7 - Developer Portal Services
-        case profileManagement      // row 8 - Profile Management
-        case certificateManagement  // row 9 - Certificate Management
-        case backupAndRestore       // row 10 - Backup & Restore
-        case userCustomizations     // row 11 - User Customizations
 
-        static var allCases: [AdvancedSettingsRow] {
-            var rows: [AdvancedSettingsRow] = [.sendFeedback, .refreshAttempts, .refreshSideJITServer, .pairingFileManagement]
+    private enum ConnectionAndServersRow: Int, CaseIterable
+    {
+        case connectionConfig
+        case anisetteServers
+        case refreshSideJITServer
+        case networkDiscovery
+
+        static var allCases: [ConnectionAndServersRow] {
+            var rows: [ConnectionAndServersRow] = [.connectionConfig]
             if !UserDefaults.standard.useOnDeviceAnisette {
                 rows.append(.anisetteServers)
             }
-            rows.append(contentsOf: [
-                .connectionConfig,
-                .networkDiscovery,
-                .developerServices,
-                .profileManagement,
-                .certificateManagement,
-                .backupAndRestore,
-                .userCustomizations
-            ])
+            rows.append(contentsOf: [.refreshSideJITServer, .networkDiscovery])
             return rows
         }
+    }
+
+    private enum SigningAndProvisioningRow: Int, CaseIterable
+    {
+        case pairingFileManagement
+        case developerServices
+        case profileManagement
+        case certificateManagement
+    }
+
+    private enum HelpAndSupportRow: Int, CaseIterable
+    {
+        case instructions
+        case sendFeedback
+        case patreon
     }
 
     private enum BetaTestingRow: Int, CaseIterable {
@@ -510,10 +522,10 @@ private extension SettingsViewController
                 settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Sign in with your Apple ID to download apps from SideStore.", comment: "")
             }
             
-        case .patreon:
+        case .helpAndSupport:
             if isHeader
             {
-                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("SUPPORT US", comment: "")
+                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("HELP & SUPPORT", comment: "")
             }
             else
             {
@@ -537,35 +549,37 @@ private extension SettingsViewController
                 settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Enable Background Refresh to automatically refresh apps in the background when connected to Wi-Fi. \n\nEnable Disable Idle Timeout to allow SideStore to keep your device awake during a refresh or install of any apps.", comment: "")
             }
             
-        case .display:
+        case .customization:
             if isHeader
             {
-                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("DISPLAY", comment: "")
+                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("CUSTOMIZATION", comment: "")
             }
             else
             {
                 settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Personalize your SideStore experience by choosing an alternate app icon.", comment: "")
             }
             
-            
-        case .instructions:
-            break
-            
-        case .techyThings:
+        case .dataAndStorage:
             if isHeader
             {
-                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("TECHY THINGS", comment: "")
+                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("DATA & STORAGE", comment: "")
             }
             else
             {
                 settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Free up disk space by removing non-essential data, such as temporary files and backups for uninstalled apps.", comment: "")
             }
             
+        case .techyThings:
+            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("TECHY THINGS", comment: "")
+
         case .credits:
             settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("CREDITS", comment: "")
             
-        case .advancedSettings:
-            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("ADVANCED SETTINGS", comment: "")
+        case .connectionAndServers:
+            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("CONNECTION & SERVERS", comment: "")
+
+        case .signingAndProvisioning:
+            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("SIGNING & PROVISIONING", comment: "")
 
         case .betaTesting:
             if isHeader
@@ -583,20 +597,8 @@ private extension SettingsViewController
                 )
             }
             
-
-            
         case .diagnostics:
             settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("DIAGNOSTICS", comment: "")
-            
-        // case .macDirtyCow:
-        //     if isHeader
-        //     {
-        //         settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("MACDIRTYCOW", comment: "")
-        //     }
-        //     else
-        //     {
-        //         settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("If you've removed the 3-sideloaded app limit via the MacDirtyCow exploit, disable this setting to sideload more than 3 apps at a time.", comment: "")
-        //     }
             
         }
     }
@@ -617,10 +619,7 @@ private extension SettingsViewController
     {
         switch section
         {
-        // case .macDirtyCow:
-        //     let isHidden = !(UserDefaults.standard.isCowExploitSupported && UserDefaults.standard.isDebugModeEnabled)
-        //     return isHidden
-            
+        case .diagnostics: return !UserDefaults.standard.isDebugModeEnabled
         default: return false
         }
     }
@@ -941,30 +940,18 @@ private extension SettingsViewController
 
 extension SettingsViewController
 {
-    override func numberOfSections(in tableView: UITableView) -> Int
-    {
-        var numberOfSections = super.numberOfSections(in: tableView)
-        
-        if !UserDefaults.standard.isDebugModeEnabled
-        {
-            numberOfSections -= 1
-        }
-        
-        return numberOfSections
+    private func storyboardIndexPath(for indexPath: IndexPath) -> IndexPath {
+        guard Section.allCases[indexPath.section] == .connectionAndServers else { return indexPath }
+        let row = ConnectionAndServersRow.allCases[indexPath.row]
+        return IndexPath(row: row.rawValue, section: indexPath.section)
     }
-    
+
     override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat
     {
         if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
             return AccountVerificationRow.preferredHeight
         }
-        let effectiveIndexPath: IndexPath
-        if Section.allCases[indexPath.section] == .advancedSettings {
-            let row = AdvancedSettingsRow.allCases[indexPath.row]
-            effectiveIndexPath = IndexPath(row: row.rawValue, section: indexPath.section)
-        } else {
-            effectiveIndexPath = indexPath
-        }
+        let effectiveIndexPath = self.storyboardIndexPath(for: indexPath)
         return super.tableView(tableView, heightForRowAt: effectiveIndexPath)
     }
 
@@ -987,13 +974,7 @@ extension SettingsViewController
         if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
             return 0
         }
-        let effectiveIndexPath: IndexPath
-        if Section.allCases[indexPath.section] == .advancedSettings {
-            let row = AdvancedSettingsRow.allCases[indexPath.row]
-            effectiveIndexPath = IndexPath(row: row.rawValue, section: indexPath.section)
-        } else {
-            effectiveIndexPath = indexPath
-        }
+        let effectiveIndexPath = self.storyboardIndexPath(for: indexPath)
         return super.tableView(tableView, indentationLevelForRowAt: effectiveIndexPath)
     }
     
@@ -1006,7 +987,8 @@ extension SettingsViewController
         case .signIn: return (self.activeTeam == nil) ? 1 : 0
         case .account: return (self.activeTeam == nil) ? 0 : (self.accountStatus == .completed ? 3 : 4)
         case .appRefresh: return AppRefreshRow.allCases.count
-        case .advancedSettings: return AdvancedSettingsRow.allCases.count
+        case .connectionAndServers: return ConnectionAndServersRow.allCases.count
+        case .signingAndProvisioning: return SigningAndProvisioningRow.allCases.count
         default: return super.tableView(tableView, numberOfRowsInSection: section.rawValue)
         }
     }
@@ -1021,13 +1003,7 @@ extension SettingsViewController
             return cell
         }
         
-        let effectiveIndexPath: IndexPath
-        if Section.allCases[indexPath.section] == .advancedSettings {
-            let row = AdvancedSettingsRow.allCases[indexPath.row]
-            effectiveIndexPath = IndexPath(row: row.rawValue, section: indexPath.section)
-        } else {
-            effectiveIndexPath = indexPath
-        }
+        let effectiveIndexPath = self.storyboardIndexPath(for: indexPath)
         let cell = super.tableView(tableView, cellForRowAt: effectiveIndexPath)
         
         if Section.allCases[indexPath.section] == .account {
@@ -1068,12 +1044,10 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return nil
         case .signIn where self.activeTeam != nil: return nil
         case .account where self.activeTeam == nil: return nil
-        case .signIn, .account, .patreon, .display, .appRefresh, .techyThings, .credits, .advancedSettings, .betaTesting, .diagnostics /* ,.macDirtyCow */:
+        default:
             let headerView = tableView.dequeueReusableHeaderFooterView(withIdentifier: "HeaderFooterView") as! SettingsHeaderFooterView
             self.prepare(headerView, for: section, isHeader: true)
             return headerView
-            
-        case .instructions: return nil
         }
     }
     
@@ -1084,13 +1058,12 @@ extension SettingsViewController
         {
         case _ where isSectionHidden(section): return nil
         case .signIn where self.activeTeam != nil: return nil
-        // case .signIn, .patreon, .display, .appRefresh, .techyThings, .macDirtyCow:
-        case .signIn, .patreon, .display, .appRefresh, .techyThings, .betaTesting:
+        case .signIn, .helpAndSupport, .customization, .appRefresh, .dataAndStorage, .betaTesting:
             let footerView = tableView.dequeueReusableHeaderFooterView(withIdentifier: "HeaderFooterView") as! SettingsHeaderFooterView
             self.prepare(footerView, for: section, isHeader: false)
             return footerView
             
-        case .account, .credits, .advancedSettings, .instructions, .diagnostics: return nil
+        default: return nil
         }
     }
 
@@ -1099,14 +1072,12 @@ extension SettingsViewController
         let section = Section.allCases[section]
         switch section
         {
-        case _ where isSectionHidden(section): return 1.0
+        case _ where isSectionHidden(section): return .leastNonzeroMagnitude
         case .signIn where self.activeTeam != nil: return 1.0
         case .account where self.activeTeam == nil: return 1.0
-        case .signIn, .account, .patreon, .display, .appRefresh, .techyThings, .credits, .advancedSettings, .betaTesting, .diagnostics:
+        default:
             let height = self.preferredHeight(for: self.prototypeHeaderFooterView, in: section, isHeader: true)
             return height
-            
-        case .instructions: return 0.0
         }
     }
     
@@ -1115,15 +1086,14 @@ extension SettingsViewController
         let section = Section.allCases[section]
         switch section
         {
-        case _ where isSectionHidden(section): return 1.0
+        case _ where isSectionHidden(section): return .leastNonzeroMagnitude
         case .signIn where self.activeTeam != nil: return 1.0
-        case .account where self.activeTeam == nil: return 1.0            
-        // case .signIn, .patreon, .display, .appRefresh, .techyThings, .macDirtyCow:
-        case .signIn, .patreon, .display, .appRefresh, .techyThings, .betaTesting:
+        case .account where self.activeTeam == nil: return 1.0
+        case .signIn, .helpAndSupport, .customization, .appRefresh, .dataAndStorage, .betaTesting:
             let height = self.preferredHeight(for: self.prototypeHeaderFooterView, in: section, isHeader: false)
             return height
             
-        case .account, .credits, .advancedSettings, .instructions, .diagnostics: return 0.0
+        default: return 0.0
         }
     }
 }
@@ -1156,24 +1126,24 @@ extension SettingsViewController
                 #endif
             }
             
-        case .techyThings:
-            let row = TechyThingsRow.allCases[indexPath.row]
+        case .customization:
+            let row = CustomizationRow.allCases[indexPath.row]
             switch row
             {
-            case .healthCheck:
-                let healthCheckView = HealthCheckView()
-                let vc = UIHostingController(rootView: healthCheckView)
+            case .appIcon: break
+            case .userCustomizations:
+                let userCustomizationsView = UserCustomizationsView()
+                let vc = UIHostingController(rootView: userCustomizationsView)
+                vc.view.backgroundColor = .settingsBackground
+                vc.title = NSLocalizedString("User Customizations", comment: "")
+                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
                 
-                #if !os(tvOS)
-                let appearance = UINavigationBarAppearance()
-                appearance.configureWithDefaultBackground()
-                vc.navigationItem.scrollEdgeAppearance = appearance
-                vc.navigationItem.standardAppearance = appearance
-                #endif
-                
-                navigationController?.pushViewController(vc, animated: true)
-                
-            case .errorLog: break
+            }
+
+        case .dataAndStorage:
+            let row = DataAndStorageRow.allCases[indexPath.row]
+            switch row
+            {
             case .storageExplorer:
                 verboseLog("[SettingsVC] Storage Explorer selected")
                 StorageExplorerView.clearCache()
@@ -1198,41 +1168,158 @@ extension SettingsViewController
                 verboseLog("[SettingsVC] Pushing root StorageExplorerView controller onto navigationController")
                 navigationController?.pushViewController(vc, animated: true)
                 
+            case .backupAndRestore:
+                let backupView = BackupAndRestoreView()
+                let vc = UIHostingController(rootView: backupView)
+                vc.view.backgroundColor = .settingsBackground
+                vc.title = NSLocalizedString("Backup & Restore", comment: "")
+                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
+
             case .clearCache: self.clearCache()
             }
             
-        case .credits:
-            let row = CreditsRow.allCases[indexPath.row]
+        case .techyThings:
+            let row = TechyThingsRow.allCases[indexPath.row]
             switch row
             {
-            case .developer: self.openTwitter(username: "sidestoreio")
-            case .operations: self.openTwitter(username: "sidestoreio")
-            case .designer: self.openTwitter(username: "lit_ritt")
-            case .softwareLicenses: break
+            case .healthCheck:
+                let healthCheckView = HealthCheckView()
+                let vc = UIHostingController(rootView: healthCheckView)
+                
+                #if !os(tvOS)
+                let appearance = UINavigationBarAppearance()
+                appearance.configureWithDefaultBackground()
+                vc.navigationItem.scrollEdgeAppearance = appearance
+                vc.navigationItem.standardAppearance = appearance
+                #endif
+                
+                navigationController?.pushViewController(vc, animated: true)
+
+            case .errorLog: break
+            case .refreshAttempts: break
             }
-            
-            if let selectedIndexPath = self.tableView.indexPathForSelectedRow
-            {
-                self.tableView.deselectRow(at: selectedIndexPath, animated: true)
-            }
-            
-        case .advancedSettings:
-            let row = AdvancedSettingsRow.allCases[indexPath.row]
+
+        case .betaTesting: break
+
+        case .connectionAndServers:
+            let row = ConnectionAndServersRow.allCases[indexPath.row]
             switch row
             {
+            case .connectionConfig:
+                let connectionConfigView = ConnectionConfigView()
+                let vc = UIHostingController(rootView: connectionConfigView)
+
+                #if !os(tvOS)
+                let appearance = UINavigationBarAppearance()
+                appearance.configureWithDefaultBackground()   // gives solid background
+                vc.navigationItem.scrollEdgeAppearance = appearance
+                vc.navigationItem.standardAppearance = appearance
+                #endif
+
+                navigationController?.pushViewController(vc, animated: true)
+
+            case .anisetteServers:
+                let anisetteServersView = AnisetteServersView(
+                    selected: UserDefaults.standard.menuAnisetteURL,
+                    onResetAdiPb: { [weak self] in
+                        guard let self = self else { return }
+                        ToastView(text: "Cleared adi.pb!", detailText: "You will need to log back into Apple ID in SideStore.")
+                            .show(in: self)
+                    }
+                )
+                
+                let vc = UIHostingController(rootView: anisetteServersView)
+                self.prepare(for: UIStoryboardSegue(identifier: "anisetteServers", source: self, destination: vc), sender: nil)
+
+            case .refreshSideJITServer:
+                let jitConfigView = SideJITServerConfigView()
+                let vc = UIHostingController(rootView: jitConfigView)
+                #if !os(tvOS)
+                let appearance = UINavigationBarAppearance()
+                appearance.configureWithDefaultBackground()
+                vc.navigationItem.scrollEdgeAppearance = appearance
+                vc.navigationItem.standardAppearance = appearance
+                #endif
+                self.navigationController?.pushViewController(vc, animated: true)
+                self.tableView.deselectRow(at: indexPath, animated: true)
+
+            case .networkDiscovery:
+                let discoveryView = BonjourDiscoveryView()
+                let vc = UIHostingController(rootView: discoveryView)
+                vc.view.backgroundColor = .settingsBackground
+                vc.title = NSLocalizedString("Network Discovery", comment: "")
+                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
+
+            }
+
+        case .signingAndProvisioning:
+            let row = SigningAndProvisioningRow.allCases[indexPath.row]
+            switch row
+            {
+            case .pairingFileManagement:
+                let pairingView = PairingFileManagementView()
+                let vc = UIHostingController(rootView: pairingView)
+                #if !os(tvOS)
+                let appearance = UINavigationBarAppearance()
+                appearance.configureWithDefaultBackground()
+                vc.navigationItem.scrollEdgeAppearance = appearance
+                vc.navigationItem.standardAppearance = appearance
+                #endif
+                self.navigationController?.pushViewController(vc, animated: true)
+                self.tableView.deselectRow(at: indexPath, animated: true)
+
+            case .developerServices:
+                let developerServicesView = DeveloperServicesView(presentingViewController: self)
+                let vc = UIHostingController(rootView: developerServicesView)
+                self.prepare(for: UIStoryboardSegue(identifier: "developerServices", source: self, destination: vc), sender: nil)
+
+            case .profileManagement:
+                let profileManagementView = ProfileManagementView(presentingViewController: self)
+                let vc = UIHostingController(rootView: profileManagementView)
+                self.prepare(for: UIStoryboardSegue(identifier: "profileManagement", source: self, destination: vc), sender: nil)
+
+            case .certificateManagement:
+                let certificateManagementView = CertificatesView(presentingViewController: self)
+                let vc = UIHostingController(rootView: certificateManagementView)
+                self.prepare(for: UIStoryboardSegue(identifier: "certificateManagement", source: self, destination: vc), sender: nil)
+                
+            }
+
+        case .diagnostics:
+            let row = DiagnosticsRow.allCases[indexPath.row]
+            switch row {
+            case .developerOptions:
+                let developerOptionsView = DeveloperOptionsView()
+                let hostingController = UIHostingController(rootView: developerOptionsView)
+                hostingController.view.backgroundColor = .settingsBackground
+                hostingController.title = NSLocalizedString("Developer Options", comment: "")
+                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)
+            case .experimentalFeatures:
+                let experimentalFeaturesView = ExperimentalFeaturesView()
+                let hostingController = UIHostingController(rootView: experimentalFeaturesView)
+                hostingController.view.backgroundColor = .settingsBackground
+                hostingController.title = NSLocalizedString("Experimental Features", comment: "")
+                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)
+            }
+            
+        case .helpAndSupport:
+            let row = HelpAndSupportRow.allCases[indexPath.row]
+            switch row
+            {
+            case .instructions: break
             case .sendFeedback:
                 let alertController = UIAlertController(title: "Send Feedback", message: "Choose a method to send feedback:", preferredStyle: .actionSheet)
-                
+
                 // Option 1: GitHub
                 alertController.addAction(UIAlertAction(title: "GitHub", style: .default) { _ in
                     self.openWebURL(AppConstants.URLs.sideStoreIssues, preferredTintColor: .altPrimary)
                 })
-                
+
                 // Option 2: Discord
                 alertController.addAction(UIAlertAction(title: "Discord", style: .default) { _ in
                     self.openWebURL(AppConstants.URLs.sideStoreDiscord, preferredTintColor: .altPrimary)
                 })
-                
+
                 #if !os(tvOS)
                 // Option 3: Mail
                 alertController.addAction(UIAlertAction(title: "Send Email", style: .default) { _ in
@@ -1255,128 +1342,36 @@ extension SettingsViewController
                     }
                 })
                 #endif
-                
+
                 // Cancel action
                 alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
-                
+
                 // For iPad: Set the source view if presenting on iPad to avoid crashes
                 if let popoverController = alertController.popoverPresentationController {
                     popoverController.sourceView = self.view
                     popoverController.sourceRect = self.view.bounds
                 }
-                
+
                 // Present the action sheet
                 self.present(alertController, animated: true, completion: nil)
-                
-            case .refreshSideJITServer:
-                let jitConfigView = SideJITServerConfigView()
-                let vc = UIHostingController(rootView: jitConfigView)
-                #if !os(tvOS)
-                let appearance = UINavigationBarAppearance()
-                appearance.configureWithDefaultBackground()
-                vc.navigationItem.scrollEdgeAppearance = appearance
-                vc.navigationItem.standardAppearance = appearance
-                #endif
-                self.navigationController?.pushViewController(vc, animated: true)
-                self.tableView.deselectRow(at: indexPath, animated: true)
-                
-            case .pairingFileManagement:
-                let pairingView = PairingFileManagementView()
-                let vc = UIHostingController(rootView: pairingView)
-                #if !os(tvOS)
-                let appearance = UINavigationBarAppearance()
-                appearance.configureWithDefaultBackground()
-                vc.navigationItem.scrollEdgeAppearance = appearance
-                vc.navigationItem.standardAppearance = appearance
-                #endif
-                self.navigationController?.pushViewController(vc, animated: true)
-                self.tableView.deselectRow(at: indexPath, animated: true)
-                
-            case .anisetteServers:
-                let anisetteServersView = AnisetteServersView(
-                    selected: UserDefaults.standard.menuAnisetteURL,
-                    onResetAdiPb: { [weak self] in
-                        guard let self = self else { return }
-                        ToastView(text: "Cleared adi.pb!", detailText: "You will need to log back into Apple ID in SideStore.")
-                            .show(in: self)
-                    }
-                )
-                
-                let vc = UIHostingController(rootView: anisetteServersView)
-                self.prepare(for: UIStoryboardSegue(identifier: "anisetteServers", source: self, destination: vc), sender: nil)
 
-            case .connectionConfig:
-                let connectionConfigView = ConnectionConfigView()
-                let vc = UIHostingController(rootView: connectionConfigView)
-
-                #if !os(tvOS)
-                let appearance = UINavigationBarAppearance()
-                appearance.configureWithDefaultBackground()   // gives solid background
-                vc.navigationItem.scrollEdgeAppearance = appearance
-                vc.navigationItem.standardAppearance = appearance
-                #endif
-
-                navigationController?.pushViewController(vc, animated: true)
-
-            case .networkDiscovery:
-                let discoveryView = BonjourDiscoveryView()
-                let vc = UIHostingController(rootView: discoveryView)
-                vc.view.backgroundColor = .settingsBackground
-                vc.title = NSLocalizedString("Network Discovery", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
-
-            case .developerServices:
-                let developerServicesView = DeveloperServicesView(presentingViewController: self)
-                let vc = UIHostingController(rootView: developerServicesView)
-                self.prepare(for: UIStoryboardSegue(identifier: "developerServices", source: self, destination: vc), sender: nil)
-
-            case .profileManagement:
-                let profileManagementView = ProfileManagementView(presentingViewController: self)
-                let vc = UIHostingController(rootView: profileManagementView)
-                self.prepare(for: UIStoryboardSegue(identifier: "profileManagement", source: self, destination: vc), sender: nil)
-
-            case .certificateManagement:
-                let certificateManagementView = CertificatesView(presentingViewController: self)
-                let vc = UIHostingController(rootView: certificateManagementView)
-                self.prepare(for: UIStoryboardSegue(identifier: "certificateManagement", source: self, destination: vc), sender: nil)
-                
-            case .backupAndRestore:
-                let backupView = BackupAndRestoreView()
-                let vc = UIHostingController(rootView: backupView)
-                vc.view.backgroundColor = .settingsBackground
-                vc.title = NSLocalizedString("Backup & Restore", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
-                
-            case .userCustomizations:
-                let userCustomizationsView = UserCustomizationsView()
-                let vc = UIHostingController(rootView: userCustomizationsView)
-                vc.view.backgroundColor = .settingsBackground
-                vc.title = NSLocalizedString("User Customizations", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
-                
-            case .refreshAttempts: break
+            case .patreon: break
             }
-        
-        case .diagnostics:
-            let row = DiagnosticsRow.allCases[indexPath.row]
-            switch row {
-            case .developerOptions:
-                let developerOptionsView = DeveloperOptionsView()
-                let hostingController = UIHostingController(rootView: developerOptionsView)
-                hostingController.view.backgroundColor = .settingsBackground
-                hostingController.title = NSLocalizedString("Developer Options", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)
-            case .experimentalFeatures:
-                let experimentalFeaturesView = ExperimentalFeaturesView()
-                let hostingController = UIHostingController(rootView: experimentalFeaturesView)
-                hostingController.view.backgroundColor = .settingsBackground
-                hostingController.title = NSLocalizedString("Experimental Features", comment: "")
-                self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)
+
+        case .credits:
+            let row = CreditsRow.allCases[indexPath.row]
+            switch row
+            {
+            case .developer: self.openTwitter(username: "sidestoreio")
+            case .operations: self.openTwitter(username: "sidestoreio")
+            case .designer: self.openTwitter(username: "lit_ritt")
+            case .softwareLicenses: break
             }
             
-            
-        // case .account, .patreon, .display, .instructions, .macDirtyCow: break
-        case .patreon, .display, .instructions, .betaTesting: break
+            if let selectedIndexPath = self.tableView.indexPathForSelectedRow
+            {
+                self.tableView.deselectRow(at: selectedIndexPath, animated: true)
+            }
         }
         
         
