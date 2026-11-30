@@ -40,11 +40,12 @@ extension SettingsViewController
     
     private enum AppRefreshRow: Int, CaseIterable
     {
+        case automaticRefresh
         case addToSiri
         case disableAppLimit
         
         static var allCases: [AppRefreshRow] {
-            var c: [AppRefreshRow] = [.addToSiri]
+            var c: [AppRefreshRow] = [.automaticRefresh, .addToSiri]
 
             // conditional entries go at the last to preserve ordering
             if UserDefaults.standard.isCowExploitSupported || !ProcessInfo().sparseRestorePatched
@@ -533,9 +534,9 @@ private extension SettingsViewController
             else
             {
                 #if os(tvOS)
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Automatic refresh with Shortcuts is available on iPhone and iPad. Find Disable Idle Timeout in Techy Things > App Options.", comment: "Refreshing Apps footer on tvOS")
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("See Automatic Refresh for availability. Find Disable Idle Timeout in Techy Things > App Options.", comment: "Refreshing Apps footer on tvOS")
                 #else
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Use Shortcuts to schedule app refreshes. Find Disable Idle Timeout in Techy Things > App Options.", comment: "Refreshing Apps footer")
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Open Automatic Refresh to set up scheduled refreshes with Shortcuts. Find Disable Idle Timeout in Techy Things > App Options.", comment: "Refreshing Apps footer")
                 #endif
             }
             
@@ -1100,6 +1101,10 @@ extension SettingsViewController
             switch row
             {
             case .disableAppLimit: break
+            case .automaticRefresh:
+                let vc = UIHostingController(rootView: AutomaticRefreshView())
+                vc.view.backgroundColor = .settingsBackground
+                self.navigationController?.pushViewController(vc, animated: true)
             case .addToSiri:
 //                guard #available(iOS 14, *) else { return }   // our min deployment is iOS 15 now :) so commented out
                 #if !os(tvOS)
