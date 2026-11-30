@@ -7,13 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Set up automatic app refresh through Shortcuts using Settings > Refreshing Apps > Automatic Refresh.
+
 ### Fixed
+- Wait for app startup before checking device readiness so a cold-start Shortcut does not fail just because minimuxer is still starting.
 - Pairing: with both files present and nothing preferred, Remote Pairing is chosen on iOS 17+ (Lockdown below).
 - Pairing: a combined pairing file (Remote Pairing + Lockdown, as iLoader writes) is accepted instead of failing with "The pairing file format is ambiguous".
 - Pairing: load an existing pairing file at launch even when no protocol is marked preferred (no more prompt on every launch).
 - Apple ID sign-in: new anisette defaults (Mac server, Mac OS X client info), automatic client-info normalization, automatic adi.pb re-provisioning when the client identity changes, and Mac-only server failover.
 
 ### Changed
+- Move Disable Idle Timeout to Techy Things > App Options. The setting remains enabled by default.
 - Group Settings by purpose and move Anisette servers under Connection & Servers > Anisette.
 - On iOS, manage sources from the Sources button in Browse instead of a separate tab.
 - Pairing File Management: Set as Preferred button at the bottom of each card, with a confirmation that warns when the protocol is not recommended for this iOS version.
@@ -24,3 +29,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 - Upstream agent policy files.
+- Remove the unused Background Refresh setting and always-on Keep Alive. Long installs may need to be retried if you leave the app.
+- Remove the legacy Allow Siri To Refresh Apps setup row. The Refresh All Apps action remains available in Shortcuts.

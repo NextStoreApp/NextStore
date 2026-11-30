@@ -5,6 +5,7 @@ let package = Package(
     name: "NextStoreKit",
     platforms: [
         .iOS(.v15),
+        .tvOS(.v15),
         .macOS(.v12),
     ],
     products: [

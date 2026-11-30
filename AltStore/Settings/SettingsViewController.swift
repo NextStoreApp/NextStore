@@ -11,10 +11,6 @@ import SwiftUI
 #if !os(tvOS)
 import MessageUI
 #endif
-import Intents
-#if !os(tvOS)
-import IntentsUI
-#endif
 
 import SemanticVersion
 import SideSign
@@ -40,13 +36,11 @@ extension SettingsViewController
     
     private enum AppRefreshRow: Int, CaseIterable
     {
-        case backgroundRefresh
-        case noIdleTimeout        
-        case addToSiri
+        case automaticRefresh
         case disableAppLimit
         
         static var allCases: [AppRefreshRow] {
-            var c: [AppRefreshRow] = [.backgroundRefresh, .noIdleTimeout, .addToSiri]
+            var c: [AppRefreshRow] = [.automaticRefresh]
 
             // conditional entries go at the last to preserve ordering
             if UserDefaults.standard.isCowExploitSupported || !ProcessInfo().sparseRestorePatched
@@ -140,8 +134,6 @@ final class SettingsViewController: UITableViewController
     @IBOutlet private var accountEmailLabel: UILabel!
     @IBOutlet private var accountTypeLabel: UILabel!
     
-    @IBOutlet private var backgroundRefreshSwitch: UISwitch!
-    @IBOutlet private var noIdleTimeoutSwitch: UISwitch!
     @IBOutlet private var disableAppLimitSwitch: UISwitch!
     @IBOutlet private var betaUpdatesSwitch: UISwitch!
     @IBOutlet private var verboseOperationsLoggingSwitch: UISwitch!
@@ -433,8 +425,6 @@ private extension SettingsViewController
         }
         
         // AppRefreshRow
-        self.backgroundRefreshSwitch.isOn = UserDefaults.standard.isBackgroundRefreshEnabled
-        self.noIdleTimeoutSwitch.isOn = UserDefaults.standard.isIdleTimeoutDisableEnabled
         self.disableAppLimitSwitch.isOn = UserDefaults.standard.isAppLimitDisabled
 
         // BetaTestingRow
@@ -538,7 +528,11 @@ private extension SettingsViewController
             }
             else
             {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Enable Background Refresh to automatically refresh apps in the background when connected to Wi-Fi. \n\nEnable Disable Idle Timeout to allow SideStore to keep your device awake during a refresh or install of any apps.", comment: "")
+                #if os(tvOS)
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("See Automatic Refresh for availability. Find Disable Idle Timeout in Techy Things > App Options.", comment: "Refreshing Apps footer on tvOS")
+                #else
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Open Automatic Refresh to set up scheduled refreshes with Shortcuts. Find Disable Idle Timeout in Techy Things > App Options.", comment: "Refreshing Apps footer")
+                #endif
             }
             
         case .customization:
@@ -754,32 +748,10 @@ private extension SettingsViewController
         UserDefaults.standard.isBetaUpdatesEnabled = sender.isOn
     }
     
-    @IBAction func toggleIsBackgroundRefreshEnabled(_ sender: UISwitch)
-    {
-        UserDefaults.standard.isBackgroundRefreshEnabled = sender.isOn
-    }
-    
-    @IBAction func toggleNoIdleTimeoutEnabled(_ sender: UISwitch)
-    {
-        UserDefaults.standard.isIdleTimeoutDisableEnabled = sender.isOn
-    }
-    
     @IBAction func toggleDisableResponseCaching(_ sender: UISwitch)
     {
         UserDefaults.standard.responseCachingDisabled = sender.isOn
     }
-    
-    #if !os(tvOS)
-    func addRefreshAppsShortcut()
-    {
-        guard let shortcut = INShortcut(intent: INInteraction.refreshAllApps().intent) else { return }
-        
-        let viewController = INUIAddVoiceShortcutViewController(shortcut: shortcut)
-        viewController.delegate = self
-        viewController.modalPresentationStyle = .formSheet
-        self.present(viewController, animated: true, completion: nil)
-    }
-    #endif
     
     func clearCache()
     {
@@ -997,21 +969,19 @@ extension SettingsViewController
         }
         
 
-        if AppRefreshRow.AllCases().count == 1
-        {
-            if let cell = cell as? InsetGroupTableViewCell,
-               indexPath.section == Section.appRefresh.rawValue,
-               indexPath.row == AppRefreshRow.backgroundRefresh.rawValue
-            {
-                cell.style = .single
-            }
-        }
-        
         if let cell = cell as? InsetGroupTableViewCell,
-               indexPath.section == Section.appRefresh.rawValue,
-               indexPath.row == AppRefreshRow.allCases.count-1      // last row
+           indexPath.section == Section.appRefresh.rawValue
         {
-            cell.setValue(3, forKey: "style")
+            let rowCount = AppRefreshRow.allCases.count
+            if rowCount == 1 {
+                cell.style = .single
+            } else if indexPath.row == 0 {
+                cell.style = .top
+            } else if indexPath.row == rowCount - 1 {
+                cell.style = .bottom
+            } else {
+                cell.style = .middle
+            }
         }
         
         
@@ -1113,14 +1083,11 @@ extension SettingsViewController
             let row = AppRefreshRow.allCases[indexPath.row]
             switch row
             {
-            case .backgroundRefresh: break
-            case .noIdleTimeout: break
             case .disableAppLimit: break
-            case .addToSiri:
-//                guard #available(iOS 14, *) else { return }   // our min deployment is iOS 15 now :) so commented out
-                #if !os(tvOS)
-                self.addRefreshAppsShortcut()
-                #endif
+            case .automaticRefresh:
+                let vc = UIHostingController(rootView: AutomaticRefreshView())
+                vc.view.backgroundColor = .settingsBackground
+                self.navigationController?.pushViewController(vc, animated: true)
             }
             
         case .customization:
@@ -1398,33 +1365,3 @@ extension SettingsViewController: UIGestureRecognizerDelegate
         return true
     }
 }
-
-#if !os(tvOS)
-extension SettingsViewController: INUIAddVoiceShortcutViewControllerDelegate
-{
-    func addVoiceShortcutViewController(_ controller: INUIAddVoiceShortcutViewController, didFinishWith voiceShortcut: INVoiceShortcut?, error: Error?)
-    {
-        if let indexPath = self.tableView.indexPathForSelectedRow
-        {
-            self.tableView.deselectRow(at: indexPath, animated: true)
-        }
-        
-        controller.dismiss(animated: true, completion: nil)
-        
-        guard let error = error else { return }
-        
-        let toastView = ToastView(error: error)
-        toastView.show(in: self)
-    }
-    
-    func addVoiceShortcutViewControllerDidCancel(_ controller: INUIAddVoiceShortcutViewController)
-    {
-        if let indexPath = self.tableView.indexPathForSelectedRow
-        {
-            self.tableView.deselectRow(at: indexPath, animated: true)
-        }
-        
-        controller.dismiss(animated: true, completion: nil)
-    }
-}
-#endif
