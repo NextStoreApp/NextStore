@@ -211,6 +211,11 @@ public func ensureMinimuxerReady() async throws {
         )
     }
     if !CellularRefreshManager.shared.isEnabled {
+        let bootCompleted = await AppBootManager.shared.awaitBootCompletion(timeoutNanoseconds: 15_000_000_000)
+        try Task.checkCancellation()
+        if !bootCompleted {
+            debugLog("[SideStore] Boot completion wait timed out; checking minimuxer readiness.")
+        }
         try await withRemotePairingRetry {
             if case .failure(let error) = await isMinimuxerReady() {
                 throw error.asOperationError

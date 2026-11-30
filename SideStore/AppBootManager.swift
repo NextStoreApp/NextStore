@@ -9,11 +9,13 @@
 import Foundation
 import UIKit
 import Minimuxer
+import NextStoreKit
 
-public final class AppBootManager {
+public final class AppBootManager: @unchecked Sendable {
     public static let shared = AppBootManager()
     
     private let lock = NSLock()
+    private let bootCompletion = BootCompletionGate()
     
     private var cachedNeedsPairingPrompt = false
     public var needsPairingPrompt: Bool {
@@ -105,7 +107,17 @@ public final class AppBootManager {
         }
     }
     
+    public nonisolated func awaitBootCompletion(timeoutNanoseconds: UInt64) async -> Bool {
+        await bootCompletion.wait(timeoutNanoseconds: timeoutNanoseconds)
+    }
+
     public nonisolated func performBootSequence() async {
+        await bootCompletion.run {
+            await self.performBootChecks()
+        }
+    }
+
+    private nonisolated func performBootChecks() async {
         debugLog("[AppBootManager] performBootSequence() entered")
         defer { debugLog("[AppBootManager] performBootSequence() exited") }
         

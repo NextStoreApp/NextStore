@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Wait for app startup before checking device readiness so a cold-start Shortcut does not fail just because minimuxer is still starting.
 - Pairing: with both files present and nothing preferred, Remote Pairing is chosen on iOS 17+ (Lockdown below).
 - Pairing: a combined pairing file (Remote Pairing + Lockdown, as iLoader writes) is accepted instead of failing with "The pairing file format is ambiguous".
 - Pairing: load an existing pairing file at launch even when no protocol is marked preferred (no more prompt on every launch).
