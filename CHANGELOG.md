@@ -30,3 +30,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - Upstream agent policy files.
 - Remove the unused Background Refresh setting and always-on Keep Alive. Long installs may need to be retried if you leave the app.
+- Remove the legacy Allow Siri To Refresh Apps setup row. The Refresh All Apps action remains available in Shortcuts.

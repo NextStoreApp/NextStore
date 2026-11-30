@@ -11,10 +11,6 @@ import SwiftUI
 #if !os(tvOS)
 import MessageUI
 #endif
-import Intents
-#if !os(tvOS)
-import IntentsUI
-#endif
 
 import SemanticVersion
 import SideSign
@@ -41,11 +37,10 @@ extension SettingsViewController
     private enum AppRefreshRow: Int, CaseIterable
     {
         case automaticRefresh
-        case addToSiri
         case disableAppLimit
         
         static var allCases: [AppRefreshRow] {
-            var c: [AppRefreshRow] = [.automaticRefresh, .addToSiri]
+            var c: [AppRefreshRow] = [.automaticRefresh]
 
             // conditional entries go at the last to preserve ordering
             if UserDefaults.standard.isCowExploitSupported || !ProcessInfo().sparseRestorePatched
@@ -758,18 +753,6 @@ private extension SettingsViewController
         UserDefaults.standard.responseCachingDisabled = sender.isOn
     }
     
-    #if !os(tvOS)
-    func addRefreshAppsShortcut()
-    {
-        guard let shortcut = INShortcut(intent: INInteraction.refreshAllApps().intent) else { return }
-        
-        let viewController = INUIAddVoiceShortcutViewController(shortcut: shortcut)
-        viewController.delegate = self
-        viewController.modalPresentationStyle = .formSheet
-        self.present(viewController, animated: true, completion: nil)
-    }
-    #endif
-    
     func clearCache()
     {
         let makeCacheTitle: (String) -> String = { sizeString in
@@ -1105,11 +1088,6 @@ extension SettingsViewController
                 let vc = UIHostingController(rootView: AutomaticRefreshView())
                 vc.view.backgroundColor = .settingsBackground
                 self.navigationController?.pushViewController(vc, animated: true)
-            case .addToSiri:
-//                guard #available(iOS 14, *) else { return }   // our min deployment is iOS 15 now :) so commented out
-                #if !os(tvOS)
-                self.addRefreshAppsShortcut()
-                #endif
             }
             
         case .customization:
@@ -1387,33 +1365,3 @@ extension SettingsViewController: UIGestureRecognizerDelegate
         return true
     }
 }
-
-#if !os(tvOS)
-extension SettingsViewController: INUIAddVoiceShortcutViewControllerDelegate
-{
-    func addVoiceShortcutViewController(_ controller: INUIAddVoiceShortcutViewController, didFinishWith voiceShortcut: INVoiceShortcut?, error: Error?)
-    {
-        if let indexPath = self.tableView.indexPathForSelectedRow
-        {
-            self.tableView.deselectRow(at: indexPath, animated: true)
-        }
-        
-        controller.dismiss(animated: true, completion: nil)
-        
-        guard let error = error else { return }
-        
-        let toastView = ToastView(error: error)
-        toastView.show(in: self)
-    }
-    
-    func addVoiceShortcutViewControllerDidCancel(_ controller: INUIAddVoiceShortcutViewController)
-    {
-        if let indexPath = self.tableView.indexPathForSelectedRow
-        {
-            self.tableView.deselectRow(at: indexPath, animated: true)
-        }
-        
-        controller.dismiss(animated: true, completion: nil)
-    }
-}
-#endif
