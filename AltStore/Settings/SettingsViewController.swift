@@ -40,13 +40,12 @@ extension SettingsViewController
     
     private enum AppRefreshRow: Int, CaseIterable
     {
-        case backgroundRefresh
         case noIdleTimeout        
         case addToSiri
         case disableAppLimit
         
         static var allCases: [AppRefreshRow] {
-            var c: [AppRefreshRow] = [.backgroundRefresh, .noIdleTimeout, .addToSiri]
+            var c: [AppRefreshRow] = [.noIdleTimeout, .addToSiri]
 
             // conditional entries go at the last to preserve ordering
             if UserDefaults.standard.isCowExploitSupported || !ProcessInfo().sparseRestorePatched
@@ -140,7 +139,6 @@ final class SettingsViewController: UITableViewController
     @IBOutlet private var accountEmailLabel: UILabel!
     @IBOutlet private var accountTypeLabel: UILabel!
     
-    @IBOutlet private var backgroundRefreshSwitch: UISwitch!
     @IBOutlet private var noIdleTimeoutSwitch: UISwitch!
     @IBOutlet private var disableAppLimitSwitch: UISwitch!
     @IBOutlet private var betaUpdatesSwitch: UISwitch!
@@ -433,7 +431,6 @@ private extension SettingsViewController
         }
         
         // AppRefreshRow
-        self.backgroundRefreshSwitch.isOn = UserDefaults.standard.isBackgroundRefreshEnabled
         self.noIdleTimeoutSwitch.isOn = UserDefaults.standard.isIdleTimeoutDisableEnabled
         self.disableAppLimitSwitch.isOn = UserDefaults.standard.isAppLimitDisabled
 
@@ -538,7 +535,7 @@ private extension SettingsViewController
             }
             else
             {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Enable Background Refresh to automatically refresh apps in the background when connected to Wi-Fi. \n\nEnable Disable Idle Timeout to allow SideStore to keep your device awake during a refresh or install of any apps.", comment: "")
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Enable Disable Idle Timeout to allow SideStore to keep your device awake during a refresh or install of any apps.", comment: "")
             }
             
         case .customization:
@@ -752,11 +749,6 @@ private extension SettingsViewController
         betaTrackPopupButton.isEnabled = sender.isOn
         // update it in database
         UserDefaults.standard.isBetaUpdatesEnabled = sender.isOn
-    }
-    
-    @IBAction func toggleIsBackgroundRefreshEnabled(_ sender: UISwitch)
-    {
-        UserDefaults.standard.isBackgroundRefreshEnabled = sender.isOn
     }
     
     @IBAction func toggleNoIdleTimeoutEnabled(_ sender: UISwitch)
@@ -997,21 +989,19 @@ extension SettingsViewController
         }
         
 
-        if AppRefreshRow.AllCases().count == 1
-        {
-            if let cell = cell as? InsetGroupTableViewCell,
-               indexPath.section == Section.appRefresh.rawValue,
-               indexPath.row == AppRefreshRow.backgroundRefresh.rawValue
-            {
-                cell.style = .single
-            }
-        }
-        
         if let cell = cell as? InsetGroupTableViewCell,
-               indexPath.section == Section.appRefresh.rawValue,
-               indexPath.row == AppRefreshRow.allCases.count-1      // last row
+           indexPath.section == Section.appRefresh.rawValue
         {
-            cell.setValue(3, forKey: "style")
+            let rowCount = AppRefreshRow.allCases.count
+            if rowCount == 1 {
+                cell.style = .single
+            } else if indexPath.row == 0 {
+                cell.style = .top
+            } else if indexPath.row == rowCount - 1 {
+                cell.style = .bottom
+            } else {
+                cell.style = .middle
+            }
         }
         
         
@@ -1113,7 +1103,6 @@ extension SettingsViewController
             let row = AppRefreshRow.allCases[indexPath.row]
             switch row
             {
-            case .backgroundRefresh: break
             case .noIdleTimeout: break
             case .disableAppLimit: break
             case .addToSiri:
