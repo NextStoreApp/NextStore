@@ -40,12 +40,11 @@ extension SettingsViewController
     
     private enum AppRefreshRow: Int, CaseIterable
     {
-        case noIdleTimeout        
         case addToSiri
         case disableAppLimit
         
         static var allCases: [AppRefreshRow] {
-            var c: [AppRefreshRow] = [.noIdleTimeout, .addToSiri]
+            var c: [AppRefreshRow] = [.addToSiri]
 
             // conditional entries go at the last to preserve ordering
             if UserDefaults.standard.isCowExploitSupported || !ProcessInfo().sparseRestorePatched
@@ -139,7 +138,6 @@ final class SettingsViewController: UITableViewController
     @IBOutlet private var accountEmailLabel: UILabel!
     @IBOutlet private var accountTypeLabel: UILabel!
     
-    @IBOutlet private var noIdleTimeoutSwitch: UISwitch!
     @IBOutlet private var disableAppLimitSwitch: UISwitch!
     @IBOutlet private var betaUpdatesSwitch: UISwitch!
     @IBOutlet private var verboseOperationsLoggingSwitch: UISwitch!
@@ -431,7 +429,6 @@ private extension SettingsViewController
         }
         
         // AppRefreshRow
-        self.noIdleTimeoutSwitch.isOn = UserDefaults.standard.isIdleTimeoutDisableEnabled
         self.disableAppLimitSwitch.isOn = UserDefaults.standard.isAppLimitDisabled
 
         // BetaTestingRow
@@ -535,7 +532,11 @@ private extension SettingsViewController
             }
             else
             {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Enable Disable Idle Timeout to allow SideStore to keep your device awake during a refresh or install of any apps.", comment: "")
+                #if os(tvOS)
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Automatic refresh with Shortcuts is available on iPhone and iPad. Find Disable Idle Timeout in Techy Things > App Options.", comment: "Refreshing Apps footer on tvOS")
+                #else
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Use Shortcuts to schedule app refreshes. Find Disable Idle Timeout in Techy Things > App Options.", comment: "Refreshing Apps footer")
+                #endif
             }
             
         case .customization:
@@ -749,11 +750,6 @@ private extension SettingsViewController
         betaTrackPopupButton.isEnabled = sender.isOn
         // update it in database
         UserDefaults.standard.isBetaUpdatesEnabled = sender.isOn
-    }
-    
-    @IBAction func toggleNoIdleTimeoutEnabled(_ sender: UISwitch)
-    {
-        UserDefaults.standard.isIdleTimeoutDisableEnabled = sender.isOn
     }
     
     @IBAction func toggleDisableResponseCaching(_ sender: UISwitch)
@@ -1103,7 +1099,6 @@ extension SettingsViewController
             let row = AppRefreshRow.allCases[indexPath.row]
             switch row
             {
-            case .noIdleTimeout: break
             case .disableAppLimit: break
             case .addToSiri:
 //                guard #available(iOS 14, *) else { return }   // our min deployment is iOS 15 now :) so commented out

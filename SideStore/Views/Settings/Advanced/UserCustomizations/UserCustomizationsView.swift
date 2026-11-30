@@ -16,6 +16,8 @@ private extension Color {
 
 struct UserCustomizationsView: View {
     @State private var selectedBackend: GatewayBackend = selectedGatewayBackendCache
+    @AppStorage(#keyPath(UserDefaults.isIdleTimeoutDisableEnabled), store: .standard)
+    private var isIdleTimeoutDisableEnabled = true
     @State private var customizeInfoPlist: Bool = UserDefaults.standard.customizeInfoPlist
     @State private var preferSheetForInfoPlistCustomization: Bool = UserDefaults.standard.preferSheetForInfoPlistCustomization
     @State private var customizeEntitlements: Bool = UserDefaults.standard.customizeEntitlements
@@ -76,6 +78,21 @@ struct UserCustomizationsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("INSTALL & REFRESH")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(Color.white.opacity(0.6))
+                        .padding(.horizontal, 16)
+
+                    toggleRow(
+                        title: NSLocalizedString("Disable Idle Timeout", comment: "App Options toggle"),
+                        subtitle: NSLocalizedString("Keep the screen awake while installing or refreshing apps with SideStore open.", comment: "Disable Idle Timeout explanation"),
+                        isOn: $isIdleTimeoutDisableEnabled
+                    )
+                    .background(Color.settingsRowBackground)
+                    .cornerRadius(14)
+                }
+
                 // Section: SIDESIGN
                 VStack(alignment: .leading, spacing: 8) {
                     Text("SIDESIGN")
