@@ -38,6 +38,34 @@ public final class ThemeManager: ObservableObject {
 
     @Published public private(set) var customColor: UIColor?
 
+    #if os(iOS)
+    private static let oledModeKey = "oledModeEnabled"
+    @Published private(set) var isOLEDModeEnabled = UserDefaults.standard.bool(forKey: ThemeManager.oledModeKey)
+
+    @available(iOS 17.0, *)
+    @MainActor
+    func setOLEDModeEnabled(_ enabled: Bool) {
+        guard isOLEDModeEnabled != enabled else { return }
+        UserDefaults.standard.set(enabled, forKey: Self.oledModeKey)
+        isOLEDModeEnabled = enabled
+        guard let application = UIApplication.alt_shared else { return }
+        for case let scene as UIWindowScene in application.connectedScenes {
+            scene.traitOverrides[OLEDModeTrait.self] = enabled
+        }
+    }
+
+    @MainActor
+    func settingsNavigationAppearance() -> UINavigationBarAppearance {
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = settingsSurfaceColor
+        appearance.shadowColor = nil
+        appearance.titleTextAttributes = [.foregroundColor: UIColor.white]
+        appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.white]
+        return appearance
+    }
+    #endif
+
     public var primaryColor: UIColor { customColor ?? .defaultAltPrimary }
     var settingsSurfaceColor: UIColor { customSettingsColor() ?? .settingsBackground }
     var settingsSolidRowColor: UIColor { customSettingsColor(whiteOverlay: 0.10) ?? .settingsHighlighted }

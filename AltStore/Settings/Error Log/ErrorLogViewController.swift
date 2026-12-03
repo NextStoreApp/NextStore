@@ -44,6 +44,9 @@ final class ErrorLogViewController: UITableViewController
     override func viewDidLoad()
     {
         super.viewDidLoad()
+        #if os(iOS)
+        self.tableView.backgroundColor = .altBackground
+        #endif
         
         self.tableView.dataSource = self.dataSource
         self.dataSource.contentView = self.tableView

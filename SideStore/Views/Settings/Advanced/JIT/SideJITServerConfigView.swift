@@ -97,6 +97,7 @@ struct SideJITServerConfigView: View {
         #else
         .listStyle(.grouped)
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("SideJITServer")
         .overlay(
             Group {

@@ -162,6 +162,7 @@ struct HealthCheckView: View {
                 }
             }
         }
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("Health Check")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)

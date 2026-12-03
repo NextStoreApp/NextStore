@@ -56,6 +56,11 @@ final class AppContentViewController: UITableViewController
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        #if os(iOS)
+        self.tableView.backgroundColor = .altBackground
+        self.descriptionTextView.backgroundColor = .clear
+        self.versionDescriptionTextView.backgroundColor = .clear
+        #endif
         
         self.tableView.contentInset.bottom = 20
         
@@ -179,6 +184,9 @@ extension AppContentViewController
     override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath)
     {
         cell.tintColor = self.app.tintColor
+        #if os(iOS)
+        cell.backgroundColor = .clear
+        #endif
     }
     
     override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat

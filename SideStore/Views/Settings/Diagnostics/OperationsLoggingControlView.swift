@@ -99,7 +99,7 @@ struct OperationsLoggingControlView: View {
             .padding(.top, 16)
             .padding(.bottom, 32)
         }
-        .background(Color(uiColor: .settingsBackground).ignoresSafeArea())
+        .appMenuBackground()
         .navigationTitle("Operations Logging")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.large)

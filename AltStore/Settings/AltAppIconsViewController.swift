@@ -80,7 +80,11 @@ class AltAppIconsViewController: UICollectionViewController
         let collectionViewLayout = self.makeLayout()
         self.collectionView.collectionViewLayout = collectionViewLayout
         
+        #if os(iOS)
+        self.collectionView.backgroundColor = .settingsMenuBackground
+        #else
         self.collectionView.backgroundColor = UIColor(resource: .settingsBackground)
+        #endif
         
         do
         {

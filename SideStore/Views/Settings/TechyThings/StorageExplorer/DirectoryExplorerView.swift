@@ -96,6 +96,7 @@ public struct DirectoryExplorerView: View {
                 #else
                 .listStyle(.grouped)
                 #endif
+                .appMenuBackground(hidesScrollBackground: true)
                 .searchable(text: $viewModel.searchText, prompt: "Search files & folders")
             }
             
@@ -111,6 +112,7 @@ public struct DirectoryExplorerView: View {
                 BottomInformationBarView(viewModel: viewModel, clipboard: clipboard, folderSummaryString: folderSummaryString)
             }
         }
+        .appMenuBackground(lightBackground: .clear)
         .navigationTitle(viewModel.currentURL.lastPathComponent)
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)

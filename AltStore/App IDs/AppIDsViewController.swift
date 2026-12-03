@@ -42,6 +42,9 @@ final class AppIDsViewController: UICollectionViewController
     override func viewDidLoad()
     {
         super.viewDidLoad()
+        #if os(iOS)
+        self.collectionView.backgroundColor = .altBackground
+        #endif
         
         self.navigationController?.additionalSafeAreaInsets.top = 20
         self.doneBarButtonItem = self.navigationItem.rightBarButtonItem

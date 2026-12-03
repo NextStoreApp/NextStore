@@ -184,6 +184,7 @@ struct MachOResourceViewer: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle(url.lastPathComponent)
         .onAppear {
             guard !isLoaded else { return }

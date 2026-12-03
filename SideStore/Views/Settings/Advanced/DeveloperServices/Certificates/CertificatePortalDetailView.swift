@@ -83,6 +83,7 @@ struct CertificatePortalDetailView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle(certificate.name)
         .refreshable {
             await viewModel.fetchCertificates(presentingViewController: presentingViewController, isPullToRefresh: true)

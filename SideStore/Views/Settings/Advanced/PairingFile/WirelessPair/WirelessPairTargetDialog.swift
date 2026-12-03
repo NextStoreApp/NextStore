@@ -29,7 +29,7 @@ struct WirelessPairTargetDialog: View {
                 viewModel.refreshDialog()
             }
             #if !os(tvOS)
-            .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            .appMenuBackground(lightBackground: .systemGroupedBackground)
             .navigationBarTitle(viewModel.dialogMode == .client ? "Select Device To Pair" : "Select Server Interface", displayMode: .inline)
             #else
             .background(Color.black.ignoresSafeArea())

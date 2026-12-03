@@ -71,6 +71,7 @@ struct BundleResourceBrowserView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle(isSelecting
             ? (selectedURLs.isEmpty ? "Select Files" : "\(selectedURLs.count) selected")
             : title)
@@ -553,6 +554,7 @@ struct FullAppBundleView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle(displayName)
         .interactiveDismissDisabled(true)
     }

@@ -90,6 +90,9 @@ class MyAppsViewController: UICollectionViewController
     override func viewDidLoad()
     {
         super.viewDidLoad()
+        #if os(iOS)
+        self.collectionView.backgroundColor = .altBackground
+        #endif
         
         // Allows us to intercept delegate callbacks.
         self.updatesDataSource.fetchedResultsController.delegate = self

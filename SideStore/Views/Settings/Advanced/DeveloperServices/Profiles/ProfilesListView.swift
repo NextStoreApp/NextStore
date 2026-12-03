@@ -96,6 +96,7 @@ struct ProfilesListView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("Profiles")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {

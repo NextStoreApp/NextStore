@@ -293,6 +293,7 @@ struct AppInfoView: View {
             #else
             .listStyle(GroupedListStyle())
             #endif
+            .appMenuBackground(hidesScrollBackground: true)
             .navigationTitle("App Details")
             .navigationBarItems(trailing: SwiftUI.Button("Close") {
                 presentationMode.wrappedValue.dismiss()
@@ -406,6 +407,7 @@ struct ProvisioningProfileDetailView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("Profile Details")
         .interactiveDismissDisabled(true)
     }
@@ -566,6 +568,7 @@ struct DeviceIDsView: View {
                 #endif
             }
         }
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("Device IDs")
         .interactiveDismissDisabled(true)
     }
@@ -859,6 +862,7 @@ struct ExtensionInfoView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle(appExtension.name)
         .interactiveDismissDisabled(true)
     }
@@ -1005,6 +1009,7 @@ struct BundleInspectorView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle(displayName)
         .interactiveDismissDisabled(true)
     }

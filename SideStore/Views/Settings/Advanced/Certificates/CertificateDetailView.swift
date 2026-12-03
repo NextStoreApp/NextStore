@@ -306,6 +306,7 @@ struct CertificateDetailView: View {
                 Text("Cryptographic Keys")
             }
         }
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("Certificate Details")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)

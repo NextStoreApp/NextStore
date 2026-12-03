@@ -148,6 +148,7 @@ struct AppIDDetailView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle(currentAppID.name.isEmpty ? "App ID Details" : currentAppID.name)
         .onAppear {
             initializeSelectedGroups()

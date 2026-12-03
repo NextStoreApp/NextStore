@@ -167,6 +167,7 @@ struct DevicesListView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("Devices")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {

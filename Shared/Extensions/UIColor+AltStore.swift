@@ -8,6 +8,14 @@
 
 @preconcurrency import UIKit
 
+#if os(iOS)
+@available(iOS 17.0, *)
+struct OLEDModeTrait: UITraitDefinition {
+    static let defaultValue = false
+    static let affectsColorAppearance = true
+}
+#endif
+
 public extension UIColor
 {
     private static func namedColor(_ name: String) -> UIColor? {
@@ -30,7 +38,30 @@ public extension UIColor
     static let refreshYellow = namedColor("RefreshYellow")!
     static let refreshGreen = namedColor("RefreshGreen")!
 
-    static let altBackground = namedColor("Background")!
+    private static let defaultAltBackground = namedColor("Background")!
+    static let altBackground = neutralBackground(light: defaultAltBackground)
+    static let settingsMenuBackground = neutralBackground(light: .settingsBackground)
+
+    static func neutralDarkBackground(oledMode: Bool, traits: UITraitCollection) -> UIColor {
+        oledMode ? .black : defaultAltBackground.resolvedColor(with: traits)
+    }
+
+    private static func neutralBackground(light: UIColor) -> UIColor {
+        #if os(iOS)
+        return UIColor { traits in
+            guard traits.userInterfaceStyle == .dark else { return light.resolvedColor(with: traits) }
+            let oledMode: Bool
+            if #available(iOS 17.0, *) {
+                oledMode = traits[OLEDModeTrait.self]
+            } else {
+                oledMode = false
+            }
+            return neutralDarkBackground(oledMode: oledMode, traits: traits)
+        }
+        #else
+        return light
+        #endif
+    }
 
     static var settingsBackground: UIColor {
         return namedColor("SettingsBackground")!
