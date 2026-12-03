@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Set up automatic app refresh through Shortcuts using Settings > Refreshing Apps > Automatic Refresh.
 
 ### Fixed
+- Device endpoint: recover automatically when the RemotePairing port changes or the device endpoint was cleared, instead of requiring a reboot.
 - Wait for app startup before checking device readiness so a cold-start Shortcut does not fail just because minimuxer is still starting.
 - Pairing: with both files present and nothing preferred, Remote Pairing is chosen on iOS 17+ (Lockdown below).
 - Pairing: a combined pairing file (Remote Pairing + Lockdown, as iLoader writes) is accepted instead of failing with "The pairing file format is ambiguous".
