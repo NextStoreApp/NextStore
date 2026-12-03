@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apply the selected accent to active tab titles and icons, View App IDs, and controls that previously used the default accent.
 
 ### Changed
+- Make My Apps the first and default tab on iOS.
 - Use consistent system icons for News, Browse, My Apps, and Settings on iOS.
 - Improve large-text and VoiceOver support in Theme Manager and onboarding, and respect Reduce Motion in onboarding.
 - Move Disable Idle Timeout to Techy Things > App Options. The setting remains enabled by default.

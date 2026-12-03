@@ -12,12 +12,16 @@ extension TabBarController
 {
     private enum Tab: Int, CaseIterable
     {
-        case news
         #if os(tvOS)
+        case news
         case sources
-        #endif
         case browse
         case myApps
+        #else
+        case myApps
+        case news
+        case browse
+        #endif
         case settings
     }
 }
