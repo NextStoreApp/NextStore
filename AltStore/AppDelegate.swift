@@ -61,6 +61,9 @@ extension AppDelegate
 final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
+
+    private(set) var initialDatabaseStart: Task<Void, Error>?
+    private(set) var bootTask: Task<Void, Never>?
     
     #if !os(tvOS)
     private let intentHandler = IntentHandler()
@@ -155,7 +158,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         }
         
         
-        Task.detached {
+        self.bootTask = Task.detached {
             debugLog("[AppDelegate] Boot sequence starting...")
             await AppBootManager.shared.performBootSequence()
             debugLog("[AppDelegate] Boot sequence completed.")
@@ -168,15 +171,21 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             UserDefaults.standard.firstLaunch = Date()
         }
         
+        SecureValueTransformer.register()
+
+        let initialDatabaseStart = Task.detached(priority: .userInitiated) {
+            await MaintenanceManager.shared.performDatabaseMigrationIfNeeded()
+            debugLog("Starting DatabaseManager...")
+            try await DatabaseManager.shared.start()
+            debugLog("Started DatabaseManager.")
+        }
+        self.initialDatabaseStart = initialDatabaseStart
+
         Task.detached(priority: .userInitiated) {
             do
             {
-                await MaintenanceManager.shared.performDatabaseMigrationIfNeeded()
-                
-                debugLog("Starting DatabaseManager...")
-                try await DatabaseManager.shared.start()
-                debugLog("Started DatabaseManager.")
-                
+                try await initialDatabaseStart.value
+
                 debugLog("Reconciling any staged drafts started...")
                 await Self.reconcileSelfReinstallationIfNeeded()
                 debugLog("Reconcile any staged drafts completed.")
@@ -199,8 +208,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         
         self.setTintColor()
         self.prepareImageCache()
-
-        SecureValueTransformer.register()        
         
         #if DEBUG && targetEnvironment(simulator)
         UserDefaults.standard.isDebugModeEnabled = true
