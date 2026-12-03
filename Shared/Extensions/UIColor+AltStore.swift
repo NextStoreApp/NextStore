@@ -41,6 +41,9 @@ public extension UIColor
     private static let defaultAltBackground = namedColor("Background")!
     static let altBackground = neutralBackground(light: defaultAltBackground)
     static let settingsMenuBackground = neutralBackground(light: .settingsBackground)
+    #if os(iOS)
+    static let legacySettingsMenuBackground = neutralBackground(light: neutralDarkBackground(oledMode: false, traits: UITraitCollection(userInterfaceStyle: .dark)))
+    #endif
 
     static func neutralDarkBackground(oledMode: Bool, traits: UITraitCollection) -> UIColor {
         oledMode ? .black : defaultAltBackground.resolvedColor(with: traits)

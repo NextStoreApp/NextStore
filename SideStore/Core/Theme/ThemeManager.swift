@@ -67,22 +67,19 @@ public final class ThemeManager: ObservableObject {
     #endif
 
     public var primaryColor: UIColor { customColor ?? .defaultAltPrimary }
-    var settingsSurfaceColor: UIColor { customSettingsColor() ?? .settingsBackground }
-    var settingsSolidRowColor: UIColor { customSettingsColor(whiteOverlay: 0.10) ?? .settingsHighlighted }
-
-    private func customSettingsColor(whiteOverlay: CGFloat = 0) -> UIColor? {
+    var settingsSurfaceColor: UIColor {
         #if os(iOS)
-        guard let rgb = customColor?.themeSRGBComponents else { return nil }
-        // Settings uses white labels, so even very light accents need a dark surface.
-        return UIColor { traits in
-            let strength: CGFloat = traits.userInterfaceStyle == .dark ? 0.27 : 0.34
-            return UIColor(red: rgb[0] * strength * (1 - whiteOverlay) + whiteOverlay,
-                           green: rgb[1] * strength * (1 - whiteOverlay) + whiteOverlay,
-                           blue: rgb[2] * strength * (1 - whiteOverlay) + whiteOverlay,
-                           alpha: 1)
-        }
+        return .legacySettingsMenuBackground
         #else
-        return nil
+        return .settingsBackground
+        #endif
+    }
+
+    var settingsSolidRowColor: UIColor {
+        #if os(iOS)
+        return UIColor(white: 0.24, alpha: 1)
+        #else
+        return .settingsHighlighted
         #endif
     }
 

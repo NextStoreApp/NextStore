@@ -102,6 +102,9 @@ struct PrivateKeyTextInputView: View {
                 .padding(.horizontal)
                 .padding(.bottom)
             }
+            #if os(iOS)
+            .appMenuBackground(lightBackground: .systemBackground)
+            #endif
             .navigationTitle("Add Private Key")
             #if !os(tvOS)
             .navigationBarTitleDisplayMode(.inline)

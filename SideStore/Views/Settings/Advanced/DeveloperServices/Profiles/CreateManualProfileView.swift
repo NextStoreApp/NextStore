@@ -233,6 +233,7 @@ struct CreateManualProfileView: View {
                     }
                 }
             }
+            .appMenuBackground(hidesScrollBackground: true)
             .navigationTitle("New Profile")
             .navigationBarItems(
                 leading: SwiftUI.Button("Cancel") {

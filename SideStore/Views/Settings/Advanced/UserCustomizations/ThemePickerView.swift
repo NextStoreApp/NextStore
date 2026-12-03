@@ -74,7 +74,7 @@ struct ThemePickerView: View {
             .padding(.top, 16)
             .padding(.bottom, 32)
         }
-        .background(Color(uiColor: themeManager.settingsSurfaceColor).ignoresSafeArea())
+        .appMenuBackground(lightBackground: themeManager.settingsSurfaceColor)
         .appAccent(on: themeManager.settingsSurfaceColor)
         .navigationTitle("Theme Manager")
         #if !os(tvOS)
