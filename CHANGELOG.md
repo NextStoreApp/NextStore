@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Keep filled button labels white regardless of the selected accent.
+- Give the Sources button in Browse more room for its icon and label on iOS.
 - Open the main tabs as soon as the local database is ready, without the empty launch tab or a separate loading screen.
 - Device endpoint: recover automatically when the RemotePairing port changes or the device endpoint was cleared, instead of requiring a reboot.
 - Wait for app startup before checking device readiness so a cold-start Shortcut does not fail just because minimuxer is still starting.
@@ -22,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apple ID sign-in: new anisette defaults (Mac server, Mac OS X client info), automatic client-info normalization, automatic adi.pb re-provisioning when the client identity changes, and Mac-only server failover.
 - Theme Manager shows the actual default accent and resets reliably; notifications use readable foreground colors.
 - Apply the selected accent to active tab titles and icons, View App IDs, and controls that previously used the default accent.
-- Keep the Settings navigation title visible in expanded and collapsed states on iOS.
+- Keep the Settings navigation title visible on iOS 26 and later, including while holding a back swipe from a Settings subpage.
 
 ### Changed
 - Use graphite or OLED black page backgrounds throughout Settings on iOS, including Theme Manager, How it works, and Support the team. The selected accent still colors controls.
