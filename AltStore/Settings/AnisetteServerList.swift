@@ -570,6 +570,7 @@ struct AnisetteServersView: View {
                 .refreshable {
                     await viewModel.fetchServers(forceRemote: true)
                 }
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("Anisette Servers")
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {

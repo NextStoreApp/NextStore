@@ -111,6 +111,7 @@ struct AppIDsListView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("App IDs")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {

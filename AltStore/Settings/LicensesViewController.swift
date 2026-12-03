@@ -23,6 +23,10 @@ final class LicensesViewController: UIViewController
     override func viewWillAppear(_ animated: Bool)
     {
         super.viewWillAppear(animated)
+        #if os(iOS)
+        self.view.backgroundColor = .settingsMenuBackground
+        self.textView.backgroundColor = .clear
+        #endif
         
         self.view.setNeedsLayout()
         self.view.layoutIfNeeded()

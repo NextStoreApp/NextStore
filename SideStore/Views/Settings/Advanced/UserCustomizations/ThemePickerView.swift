@@ -40,6 +40,22 @@ struct ThemePickerView: View {
                 previewSection
                     .accessibilityHidden(true)
 
+                #if os(iOS)
+                if #available(iOS 17.0, *) {
+                    Toggle(isOn: Binding(get: { themeManager.isOLEDModeEnabled }, set: { themeManager.setOLEDModeEnabled($0) })) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("OLED Mode").foregroundColor(.white)
+                            Text("Use pure black backgrounds in Dark Mode.")
+                                .font(.footnote)
+                                .foregroundColor(secondaryText)
+                        }
+                    }
+                    .padding(16)
+                    .background(settingsRowBackground)
+                    .cornerRadius(14)
+                }
+                #endif
+
                 // Section 2: FULL SPECTRUM COLOR WHEEL & SELECTION
                 #if !os(tvOS)
                 colorWheelSection

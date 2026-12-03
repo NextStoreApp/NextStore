@@ -66,6 +66,9 @@ final class AppViewController: UIViewController
     override func viewDidLoad()
     {
         super.viewDidLoad()
+        #if os(iOS)
+        self.view.backgroundColor = .altBackground
+        #endif
         
         self.navigationBarDownloadButton = PillButton(type: .system)
         self.navigationBarDownloadButton.setContentCompressionResistancePriority(.required, for: .horizontal)

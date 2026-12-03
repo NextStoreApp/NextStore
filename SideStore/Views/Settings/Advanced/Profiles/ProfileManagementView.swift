@@ -177,6 +177,7 @@ struct ProfileManagementView: View {
             #else
             .listStyle(GroupedListStyle())
             #endif
+            .appMenuBackground(hidesScrollBackground: true)
 
             if let message = viewModel.toastMessage {
                 VStack {

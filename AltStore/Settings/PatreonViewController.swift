@@ -12,6 +12,10 @@ final class PatreonViewController: UICollectionViewController, UICollectionViewD
 {
     private var prototypeAboutHeader: AboutPatreonHeaderView!
     
+    #if os(iOS)
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    #endif
+
     override func viewDidLoad()
     {
         super.viewDidLoad()
@@ -26,6 +30,12 @@ final class PatreonViewController: UICollectionViewController, UICollectionViewD
     override func viewWillAppear(_ animated: Bool)
     {
         super.viewWillAppear(animated)
+        #if os(iOS)
+        let theme = ThemeManager.shared
+        self.collectionView.backgroundColor = theme.settingsSurfaceColor
+        self.navigationItem.standardAppearance = theme.settingsNavigationAppearance()
+        self.navigationItem.scrollEdgeAppearance = self.navigationItem.standardAppearance
+        #endif
         self.collectionView.reloadData()
     }
     
@@ -44,6 +54,12 @@ final class PatreonViewController: UICollectionViewController, UICollectionViewD
 
     func prepare(_ headerView: AboutPatreonHeaderView)
     {
+        #if os(iOS)
+        let background = ThemeManager.shared.settingsSolidRowColor
+        headerView.supportButton.backgroundColor = background
+        headerView.twitterButton.backgroundColor = background
+        headerView.instagramButton.backgroundColor = background
+        #endif
         headerView.layoutMargins = self.view.layoutMargins
         headerView.supportButton.addTarget(self, action: #selector(PatreonViewController.openPatreonURL(_:)), for: .primaryActionTriggered)
         headerView.twitterButton.addTarget(self, action: #selector(PatreonViewController.openTwitterURL(_:)), for: .primaryActionTriggered)

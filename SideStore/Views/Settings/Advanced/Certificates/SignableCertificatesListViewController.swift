@@ -144,13 +144,13 @@ final class SignableCertificatesListViewController: UITableViewController {
         self.title = NSLocalizedString("Set Certificate", comment: "")
         self.certificates = viewModel.loadAllSignableLocalCertificates()
         
-        self.view.backgroundColor = .settingsBackground
-        self.tableView.backgroundColor = .settingsBackground
+        self.view.backgroundColor = .settingsMenuBackground
+        self.tableView.backgroundColor = .settingsMenuBackground
         
         #if !os(tvOS)
         let appearance = UINavigationBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .settingsBackground
+        appearance.backgroundColor = .settingsMenuBackground
         appearance.titleTextAttributes = [.foregroundColor: UIColor.white]
         self.navigationItem.standardAppearance = appearance
         self.navigationItem.scrollEdgeAppearance = appearance

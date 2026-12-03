@@ -17,6 +17,10 @@ class ErrorDetailsViewController: UIViewController
     override func viewDidLoad()
     {
         super.viewDidLoad()
+        #if os(iOS)
+        self.view.backgroundColor = .altBackground
+        self.textView.backgroundColor = .clear
+        #endif
 
         if let error = self.loggedError?.error
         {

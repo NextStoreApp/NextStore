@@ -36,7 +36,7 @@ struct AutomaticRefreshView: View {
             .padding(20)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(uiColor: .settingsBackground).ignoresSafeArea())
+        .appMenuBackground()
         .navigationTitle("Automatic Refresh")
     }
 }

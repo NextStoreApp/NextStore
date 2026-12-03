@@ -177,6 +177,7 @@ struct ConnectionConfigView: View {
                     }
                 }
             }
+            .appMenuBackground(hidesScrollBackground: true)
             .navigationTitle("Connection Config")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

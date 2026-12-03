@@ -82,6 +82,7 @@ struct CertificatesView: View {
                     }
                 }
             }
+            .appMenuBackground(hidesScrollBackground: true)
             .navigationTitle("Certificates")
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {

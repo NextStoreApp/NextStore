@@ -25,8 +25,8 @@ struct BonjourDiscoveryView: View {
     var body: some View {
         ZStack {
             #if !os(tvOS)
-            Color(.systemGroupedBackground)
-                .ignoresSafeArea()
+            Color.clear
+                .appMenuBackground(lightBackground: .systemGroupedBackground)
             #else
             Color.clear
                 .ignoresSafeArea()
@@ -202,6 +202,7 @@ struct BonjourDiscoveryView: View {
         #else
         .listStyle(.grouped)
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .refreshable {
             await performManualRefresh()
         }
@@ -227,8 +228,8 @@ struct ServiceTypesView: View {
     var body: some View {
         ZStack {
             #if !os(tvOS)
-            Color(.systemGroupedBackground)
-                .ignoresSafeArea()
+            Color.clear
+                .appMenuBackground(lightBackground: .systemGroupedBackground)
             #else
             Color.clear
                 .ignoresSafeArea()
@@ -433,6 +434,7 @@ struct ServiceTypesView: View {
         #else
         .listStyle(.grouped)
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .refreshable {
             await performManualRefresh()
         }
@@ -473,8 +475,8 @@ struct ServiceInstancesView: View {
     var body: some View {
         ZStack {
             #if !os(tvOS)
-            Color(.systemGroupedBackground)
-                .ignoresSafeArea()
+            Color.clear
+                .appMenuBackground(lightBackground: .systemGroupedBackground)
             #else
             Color.clear
                 .ignoresSafeArea()
@@ -662,6 +664,7 @@ struct ServiceInstancesView: View {
         #else
         .listStyle(.grouped)
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .refreshable {
             await performManualRefresh()
         }
@@ -704,8 +707,8 @@ struct ServiceDetailView: View {
     var body: some View {
         ZStack {
             #if !os(tvOS)
-            Color(.systemGroupedBackground)
-                .ignoresSafeArea()
+            Color.clear
+                .appMenuBackground(lightBackground: .systemGroupedBackground)
             #else
             Color.clear
                 .ignoresSafeArea()
@@ -1068,6 +1071,7 @@ struct ServiceDetailView: View {
         #else
         .listStyle(.grouped)
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .refreshable {
             viewModel.resolveService(service)
         }

@@ -233,6 +233,7 @@ struct CodeResourcesViewer: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle(url.lastPathComponent)
         .searchable(text: $searchQuery, prompt: "Search sealed files or rules")
         .overlay(

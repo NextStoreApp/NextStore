@@ -118,13 +118,13 @@ final class SelectProfileViewController: UITableViewController {
             Self.isProfileCompatible($0, for: self.installedApp)
         }
 
-        self.view.backgroundColor = .settingsBackground
-        self.tableView.backgroundColor = .settingsBackground
+        self.view.backgroundColor = .settingsMenuBackground
+        self.tableView.backgroundColor = .settingsMenuBackground
 
         #if !os(tvOS)
         let appearance = UINavigationBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .settingsBackground
+        appearance.backgroundColor = .settingsMenuBackground
         appearance.titleTextAttributes = [.foregroundColor: UIColor.label]
         self.navigationItem.standardAppearance = appearance
         self.navigationItem.scrollEdgeAppearance = appearance

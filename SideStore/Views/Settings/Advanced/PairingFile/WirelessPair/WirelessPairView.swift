@@ -139,6 +139,9 @@ struct WirelessPairView: View {
                 .padding(.horizontal, 32)
                 .padding(.bottom, 32)
         }
+        #if os(iOS)
+        .appMenuBackground(lightBackground: .clear)
+        #endif
         .navigationTitle("Wireless Pairing")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)

@@ -58,6 +58,7 @@ public struct StorageExplorerView: View {
         #else
         .listStyle(.grouped)
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("Storage Explorer")
         .onAppear {
             verboseLog("[StorageExplorerView] onAppear triggered")

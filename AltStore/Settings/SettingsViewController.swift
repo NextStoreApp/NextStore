@@ -288,21 +288,7 @@ final class SettingsViewController: UITableViewController
         let surface = theme.settingsSurfaceColor
         self.tableView.backgroundColor = surface
 
-        let appearance: UINavigationBarAppearance?
-        if theme.customColor != nil
-        {
-            let themedAppearance = UINavigationBarAppearance()
-            themedAppearance.configureWithOpaqueBackground()
-            themedAppearance.backgroundColor = surface
-            themedAppearance.shadowColor = nil
-            themedAppearance.titleTextAttributes = [.foregroundColor: UIColor.white]
-            themedAppearance.largeTitleTextAttributes = [.foregroundColor: UIColor.white]
-            appearance = themedAppearance
-        }
-        else
-        {
-            appearance = nil
-        }
+        let appearance = theme.customColor == nil ? nil : theme.settingsNavigationAppearance()
 
         for item in [self.navigationItem, self.themePickerNavigationItem].compactMap({ $0 })
         {
@@ -329,6 +315,11 @@ final class SettingsViewController: UITableViewController
     }
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        #if os(iOS)
+        if segue.identifier == "showInstructions", let instructions = segue.destination as? InstructionsViewController {
+            instructions.usesSettingsTheme = true
+        }
+        #endif
         if segue.identifier == "anisetteServers" || segue.identifier == "developerServices" || segue.identifier == "profileManagement" || segue.identifier == "certificateManagement" || segue.identifier == "diagnostics" {
             let controller = segue.destination
             
@@ -1115,8 +1106,8 @@ extension SettingsViewController
             {
             case .disableAppLimit: break
             case .automaticRefresh:
-                let vc = UIHostingController(rootView: AutomaticRefreshView().appAccent(on: .settingsBackground))
-                vc.view.backgroundColor = .settingsBackground
+                let vc = UIHostingController(rootView: AutomaticRefreshView().appAccent(on: .settingsMenuBackground))
+                vc.view.backgroundColor = .settingsMenuBackground
                 self.navigationController?.pushViewController(vc, animated: true)
             }
             
@@ -1168,8 +1159,8 @@ extension SettingsViewController
                 
             case .backupAndRestore:
                 let backupView = BackupAndRestoreView()
-                let vc = UIHostingController(rootView: backupView.appAccent(on: .settingsBackground))
-                vc.view.backgroundColor = .settingsBackground
+                let vc = UIHostingController(rootView: backupView.appAccent(on: .settingsMenuBackground))
+                vc.view.backgroundColor = .settingsMenuBackground
                 vc.title = NSLocalizedString("Backup & Restore", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
 
@@ -1197,8 +1188,8 @@ extension SettingsViewController
             case .refreshAttempts: break
             case .appOptions:
                 let userCustomizationsView = UserCustomizationsView()
-                let vc = UIHostingController(rootView: userCustomizationsView.appAccent(on: .settingsBackground))
-                vc.view.backgroundColor = .settingsBackground
+                let vc = UIHostingController(rootView: userCustomizationsView.appAccent(on: .settingsMenuBackground))
+                vc.view.backgroundColor = .settingsMenuBackground
                 vc.title = NSLocalizedString("App Options", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
 
@@ -1225,8 +1216,8 @@ extension SettingsViewController
 
             case .anisette:
                 let view = AnisetteSettingsView(showServers: { [weak self] in self?.showAnisetteServers() })
-                let vc = UIHostingController(rootView: view.appAccent(on: .settingsBackground))
-                vc.view.backgroundColor = .settingsBackground
+                let vc = UIHostingController(rootView: view.appAccent(on: .settingsMenuBackground))
+                vc.view.backgroundColor = .settingsMenuBackground
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
 
             case .refreshSideJITServer:
@@ -1244,7 +1235,7 @@ extension SettingsViewController
             case .networkDiscovery:
                 let discoveryView = BonjourDiscoveryView()
                 let vc = UIHostingController(rootView: discoveryView.appAccent())
-                vc.view.backgroundColor = .settingsBackground
+                vc.view.backgroundColor = .settingsMenuBackground
                 vc.title = NSLocalizedString("Network Discovery", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
 
@@ -1256,7 +1247,7 @@ extension SettingsViewController
             {
             case .pairingFileManagement:
                 let pairingView = PairingFileManagementView()
-                let vc = UIHostingController(rootView: pairingView.appAccent(on: .settingsBackground))
+                let vc = UIHostingController(rootView: pairingView.appAccent(on: .settingsMenuBackground))
                 #if !os(tvOS)
                 let appearance = UINavigationBarAppearance()
                 appearance.configureWithDefaultBackground()
@@ -1288,14 +1279,14 @@ extension SettingsViewController
             switch row {
             case .developerOptions:
                 let developerOptionsView = DeveloperOptionsView()
-                let hostingController = UIHostingController(rootView: developerOptionsView.appAccent(on: .settingsBackground))
-                hostingController.view.backgroundColor = .settingsBackground
+                let hostingController = UIHostingController(rootView: developerOptionsView.appAccent(on: .settingsMenuBackground))
+                hostingController.view.backgroundColor = .settingsMenuBackground
                 hostingController.title = NSLocalizedString("Developer Options", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)
             case .experimentalFeatures:
                 let experimentalFeaturesView = ExperimentalFeaturesView()
-                let hostingController = UIHostingController(rootView: experimentalFeaturesView.appAccent(on: .settingsBackground))
-                hostingController.view.backgroundColor = .settingsBackground
+                let hostingController = UIHostingController(rootView: experimentalFeaturesView.appAccent(on: .settingsMenuBackground))
+                hostingController.view.backgroundColor = .settingsMenuBackground
                 hostingController.title = NSLocalizedString("Experimental Features", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)
             }

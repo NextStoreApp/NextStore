@@ -69,6 +69,7 @@ struct CacheManagementView: View {
                 #else
                 .listStyle(GroupedListStyle())
                 #endif
+                .appMenuBackground(hidesScrollBackground: true)
             }
             
             if viewModel.isLoading && !(viewModel.internalApps.isEmpty && viewModel.resignedApps.isEmpty) {
@@ -85,6 +86,7 @@ struct CacheManagementView: View {
                     .shadow(radius: 10)
             }
         }
+        .appMenuBackground(lightBackground: .clear)
         .navigationTitle("Cache Management")
         .onAppear {
             viewModel.loadCacheItems()

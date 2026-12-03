@@ -146,6 +146,7 @@ struct DeveloperServicesView: View {
             #else
             .listStyle(GroupedListStyle())
             #endif
+            .appMenuBackground(hidesScrollBackground: true)
 
             if viewModel.isLoading && viewModel.appIDs.isEmpty && viewModel.profiles.isEmpty {
                 Color.black.opacity(0.15)

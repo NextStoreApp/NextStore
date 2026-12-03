@@ -13,6 +13,19 @@ final class InstructionsViewController: UIViewController
     var completionHandler: (() -> Void)?
     
     var showsBottomButton: Bool = false
+
+    #if os(iOS)
+    var usesSettingsTheme = false
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard usesSettingsTheme else { return }
+        let theme = ThemeManager.shared
+        self.view.backgroundColor = theme.settingsSurfaceColor
+        self.navigationItem.standardAppearance = theme.settingsNavigationAppearance()
+        self.navigationItem.scrollEdgeAppearance = self.navigationItem.standardAppearance
+    }
+    #endif
     
     @IBOutlet private var contentStackView: UIStackView!
     @IBOutlet private var dismissButton: UIButton!

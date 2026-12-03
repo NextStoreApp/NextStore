@@ -129,6 +129,7 @@ struct AppGroupsListView: View {
         #else
         .listStyle(GroupedListStyle())
         #endif
+        .appMenuBackground(hidesScrollBackground: true)
         .navigationTitle("App Groups")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
