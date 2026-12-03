@@ -14,32 +14,36 @@ import CryptoKit
 import SwiftUI
 
 final class LaunchViewController: UIViewController {
+    private var didStartLaunching = false
     private var didFinishLaunching = false
+    private var didShowMainInterface = false
     private var retries = 0
-    private var maxRetries = 3
-    private var splashViewModel = SplashViewModel()
+    private let maxRetries = 3
     private var destinationViewController: TabBarController?
-    private var startTime: Date!
 
     override func viewDidLoad() {
         super.viewDidLoad()
         debugLog("[LaunchViewController] viewDidLoad()")
+
+        #if os(tvOS)
+        view.backgroundColor = .black
+        #else
+        view.backgroundColor = .altBackground
+        #endif
+
         destinationViewController = storyboard!.instantiateViewController(withIdentifier: "tabBarController") as? TabBarController
 
         #if !os(tvOS)
             if !UserDefaults.standard.hasCompletedOnboarding {
                 let hostingController = UIHostingController(rootView: OnboardingView { [weak self] in
                     Task { @MainActor in
-                        self?.transitionToMainInterface()
+                        self?.showMainInterfaceIfReady()
                     }
                 })
                 embed(child: hostingController)
                 return
             }
         #endif
-
-        let splashHosting = UIHostingController(rootView: SplashView(viewModel: splashViewModel))
-        embed(child: splashHosting)
     }
 
     @MainActor
@@ -59,31 +63,33 @@ final class LaunchViewController: UIViewController {
     }
 
     override func viewDidAppear(_ animated: Bool) {
-        debugLog("LaunchViewController.viewDidAppear() invoked")
         super.viewDidAppear(animated)
-        guard !didFinishLaunching else { return }
-        startTime = Date()
-        splashViewModel.updateStatus(NSLocalizedString("Starting…", comment: ""))
-        
-        // spin off the startup sequence concurrently
-        Task.detached { [weak self] in
-            await self?.runLaunchSequence()
+        guard !didStartLaunching else { return }
+        didStartLaunching = true
+
+        let appDelegate = UIApplication.shared.delegate as? AppDelegate
+        Task { [weak self] in
+            await self?.runLaunchSequence(initialStart: appDelegate?.initialDatabaseStart)
         }
-        Task.detached { [weak self] in
+        Task { [weak self] in
             await self?.doPostLaunch()
         }
     }
 
-    private nonisolated func runLaunchSequence() async {
-        guard await retries < maxRetries else { return }
-        await MainActor.run{
-            retries += 1
-        }
+    private func runLaunchSequence(initialStart: Task<Void, Error>? = nil) async {
+        guard retries < maxRetries else { return }
+        retries += 1
         do {
-            try await DatabaseManager.shared.start()
-            await self.finishLaunching()
+            if let initialStart {
+                try await initialStart.value
+            } else {
+                try await DatabaseManager.shared.start()
+            }
+            finishLaunching()
         } catch {
-            await self.handleLaunchError(error, retryCallback: self.runLaunchSequence)
+            handleLaunchError(error) { [weak self] in
+                await self?.runLaunchSequence()
+            }
         }
     }
 
@@ -159,79 +165,56 @@ final class LaunchViewController: UIViewController {
         return (title: title, message: desc, extraActions: [])
     }
 
-    @MainActor
-    func finishLaunching() async {
+    private func finishLaunching() {
         guard !didFinishLaunching else { return }
-
-        #if !os(tvOS)
-            if !UserDefaults.standard.hasCompletedOnboarding {
-                await AppManager.shared.reconcileInstalledApps()
-                AppManager.shared.updateAllSources { _ in }
-                updateKnownSources()
-                didFinishLaunching = true
-                return
-            }
-        #endif
-
         didFinishLaunching = true
-        
-        splashViewModel.updateStatus(NSLocalizedString("Loading apps…", comment: ""))
-        await AppManager.shared.reconcileInstalledApps()
-        splashViewModel.updateStatus(NSLocalizedString("Updating sources…", comment: ""))
-        AppManager.shared.updateAllSources { result in
-            guard case .failure(let error) = result else { return }
+        showMainInterfaceIfReady()
+
+        // Cached content is already available; reconciliation and source updates do not gate the UI.
+        Task(priority: .utility) {
+            await AppManager.shared.reconcileInstalledApps()
+        }
+
+        let showSourceErrors = didShowMainInterface
+        AppManager.shared.updateAllSources { [weak self] result in
+            guard showSourceErrors, let destination = self?.destinationViewController,
+                  case .failure(let error) = result else { return }
             debugLog("Failed to update sources on launch. \(error.localizedDescription)")
-            
+
             let errorDesc = ErrorProcessing(.fullError).getDescription(error: error as NSError)
             debugLog("Failed to update sources on launch. \(errorDesc)")
-            
+
             let toastView = ToastView(text: NSLocalizedString("Some sources were unable to load", comment: ""), detailText: nil)
-            toastView.addTarget(self.destinationViewController, action: #selector(TabBarController.presentSources), for: .touchUpInside)
-            toastView.show(in: self.destinationViewController!.selectedViewController ?? self.destinationViewController!)
+            toastView.addTarget(destination, action: #selector(TabBarController.presentSources), for: .touchUpInside)
+            toastView.show(in: destination.selectedViewController ?? destination)
         }
         updateKnownSources()
-        splashViewModel.updateStatus(NSLocalizedString("Almost there…", comment: ""))
-
-        let elapsed = abs(startTime.timeIntervalSinceNow)
-        let remaining = elapsed >= 1 ? 0 : 1 - elapsed
-        try? await Task.sleep(nanoseconds: UInt64(remaining * 500_000_000))
-
-        transitionToMainInterface()
     }
 
-    @MainActor
-    private func transitionToMainInterface() {
-        let destinationVC = destinationViewController!
+    private func showMainInterfaceIfReady() {
+        guard didFinishLaunching, !didShowMainInterface, let destination = destinationViewController else { return }
+        #if !os(tvOS)
+        guard UserDefaults.standard.hasCompletedOnboarding else { return }
+        #endif
+        didShowMainInterface = true
 
-        embed(child: destinationVC)
+        embed(child: destination)
+        for child in children where child !== destination {
+            child.willMove(toParent: nil)
+            child.view.removeFromSuperview()
+            child.removeFromParent()
+        }
 
-        // Set initial alpha for fade-in
-        destinationVC.view.alpha = 0
-
-        UIView.transition(with: view, duration: 0.3, options: .transitionCrossDissolve) { [self] in
-            for child in self.children where child !== destinationVC {
-                child.view.alpha = 0
+        // Wait for the prompt decisions, not before showing the main interface.
+        let bootTask = (UIApplication.shared.delegate as? AppDelegate)?.bootTask
+        Task { [weak self] in
+            await bootTask?.value
+            guard let self, self.view.window != nil else { return }
+            if AppBootManager.shared.needsPairingPrompt {
+                await AppBootManager.shared.promptForPairing(on: self)
             }
-
-            destinationVC.view.alpha = 1
-        } completion: { [self] _ in
-            debugLog("[LaunchViewController] Transition complete - exiting LaunchViewController, handing off to TabBarController")
-            for child in self.children where child !== destinationVC {
-                child.willMove(toParent: nil)
-                child.view.removeFromSuperview()
-                child.removeFromParent()
-            }
-            self.destinationViewController = destinationVC
-            
-            Task.detached { @MainActor [weak self] in
-                guard let self = self else { return }
-                if AppBootManager.shared.needsPairingPrompt {
-                    await AppBootManager.shared.promptForPairing(on: self)
-                }
-                
-                if AppBootManager.shared.needsSideJITPrompt {
-                    SideJITManager.shared.presentJITPrompt(presentingVC: self)
-                }
+            if AppBootManager.shared.needsSideJITPrompt {
+                SideJITManager.shared.presentJITPrompt(presentingVC: self)
             }
         }
     }
