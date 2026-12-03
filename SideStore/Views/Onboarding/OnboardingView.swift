@@ -128,7 +128,7 @@ private struct OnboardingPrimaryAction: ViewModifier {
         let accent = themeManager.primaryColor
         return content
             .font(.headline)
-            .foregroundColor(isActive ? Color(uiColor: accent.contrastingForeground) : .primary)
+            .foregroundColor(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(isActive ? Color(uiColor: accent) : Color.gray.opacity(0.4))
@@ -556,7 +556,6 @@ private struct LocalDevVPNStep: View {
 
 private struct AppleIDStep: View {
     let onNext: () -> Void
-    @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isAuthenticated = AuthManager.shared.isAuthenticated
     @State private var isSigningIn = false
@@ -618,7 +617,7 @@ private struct AppleIDStep: View {
                     HStack(spacing: 8) {
                         if isSigningIn {
                             ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: Color(uiColor: themeManager.primaryColor.contrastingForeground)))
+                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                 .padding(.trailing, 4)
                         } else {
                             Image(systemName: "key.fill")

@@ -37,7 +37,7 @@ private struct AppAccentFill: ViewModifier {
     func body(content: Content) -> some View {
         let accent = theme.primaryColor
         return content
-            .foregroundColor(Color(uiColor: accent.contrastingForeground))
+            .foregroundColor(.white)
             .background(Color(uiColor: accent))
     }
 }

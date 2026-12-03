@@ -19,8 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pairing: a combined pairing file (Remote Pairing + Lockdown, as iLoader writes) is accepted instead of failing with "The pairing file format is ambiguous".
 - Pairing: load an existing pairing file at launch even when no protocol is marked preferred (no more prompt on every launch).
 - Apple ID sign-in: new anisette defaults (Mac server, Mac OS X client info), automatic client-info normalization, automatic adi.pb re-provisioning when the client identity changes, and Mac-only server failover.
-- Theme Manager shows the actual default accent and resets reliably; filled buttons and notifications use readable foreground colors.
+- Theme Manager shows the actual default accent and resets reliably; notifications use readable foreground colors.
 - Apply the selected accent to active tab titles and icons, View App IDs, and controls that previously used the default accent.
+- Keep filled button labels white regardless of the selected accent.
 - Apply the selected theme to the background of Settings and Theme Manager on iOS.
 
 ### Changed

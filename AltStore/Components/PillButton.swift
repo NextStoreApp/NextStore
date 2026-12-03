@@ -109,7 +109,7 @@ class PillButton: UIButton
                     var outgoing = incoming
                     outgoing.font = font
                     if let self = self {
-                        outgoing.foregroundColor = (self.progress == nil && !self.isIndicatingActivity) ? self.tintColor.contrastingForeground : UIColor.clear
+                        outgoing.foregroundColor = (self.progress == nil && !self.isIndicatingActivity) ? UIColor.white : UIColor.clear
                     }
                     return outgoing
                 }
@@ -325,9 +325,8 @@ private extension PillButton
     {
         if self.progress == nil && !self.isIndicatingActivity
         {
-            let foreground = self.tintColor.contrastingForeground
-            self.setTitleColor(foreground, for: .normal)
-            self.setTitleColor(foreground, for: .disabled)
+            self.setTitleColor(.white, for: .normal)
+            self.setTitleColor(.white, for: .disabled)
             self.backgroundColor = self.tintColor
             self.progressView.progressTintColor = self.progressTintColor ?? self.tintColor
             self.layer.borderColor = self.borderColor?.cgColor
@@ -368,7 +367,7 @@ private extension PillButton
                 var outgoing = incoming
                 outgoing.font = font
                 if let self = self {
-                    outgoing.foregroundColor = (self.progress == nil && !self.isIndicatingActivity) ? self.tintColor.contrastingForeground : UIColor.clear
+                    outgoing.foregroundColor = (self.progress == nil && !self.isIndicatingActivity) ? UIColor.white : UIColor.clear
                 }
                 return outgoing
             }
