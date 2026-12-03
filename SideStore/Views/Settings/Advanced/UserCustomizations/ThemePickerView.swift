@@ -16,7 +16,7 @@ struct ThemePickerView: View {
 
     private var settingsRowBackground: Color {
         if reduceTransparency || colorSchemeContrast == .increased {
-            return Color(uiColor: .settingsHighlighted)
+            return Color(uiColor: themeManager.settingsSolidRowColor)
         }
         return .white.opacity(0.15)
     }
@@ -58,7 +58,8 @@ struct ThemePickerView: View {
             .padding(.top, 16)
             .padding(.bottom, 32)
         }
-        .background(Color(uiColor: .settingsBackground).ignoresSafeArea())
+        .background(Color(uiColor: themeManager.settingsSurfaceColor).ignoresSafeArea())
+        .appAccent(on: themeManager.settingsSurfaceColor)
         .navigationTitle("Theme Manager")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
