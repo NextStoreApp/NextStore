@@ -480,7 +480,11 @@ public struct ConsoleLogView: View {
                 }
             }
         }
-        .background(Color.black)  // Set background color to mimic QL's dark theme
+        #if os(iOS)
+        .appMenuBackground(lightBackground: .black)
+        #else
+        .background(Color.black)
+        #endif
         .edgesIgnoringSafeArea(.all)
         #if !os(tvOS)
         .sheet(isPresented: $showShareSheet) {
