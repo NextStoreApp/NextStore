@@ -9,6 +9,7 @@ import Foundation
 import Network
 import Minimuxer
 import MinimuxerCommon
+import NextStoreKit
 import Combine
 
 public var selectedGatewayBackendCache: GatewayBackend = .idevice
@@ -128,6 +129,26 @@ private func isRetriableRemotePairingError(_ error: Error) -> Bool {
     return true
 }
 
+private func isEndpointRelatedRemotePairingError(_ error: Error) -> Bool {
+    if let minErr = error as? MinimuxerError {
+        switch minErr {
+        case .noDevice, .notReachable:
+            return true
+        default:
+            return false
+        }
+    }
+    if let opErr = error as? OperationError {
+        switch opErr {
+        case .noDevice, .notReachable:
+            return true
+        default:
+            return false
+        }
+    }
+    return false
+}
+
 private func withRemotePairingRetry<T>(_ operation: () async throws -> T) async throws -> T {
     do {
         return try await operation()
@@ -139,13 +160,29 @@ private func withRemotePairingRetry<T>(_ operation: () async throws -> T) async 
             throw error
         }
 
+        let portChanged: Bool
         if let newPort = await resolveDiscoveredRemotePairingPortThrottled(), newPort != remotePairingPortCache {
             debugLog("[SideStore] Operation failed with retriable error (\(error)), updating RemotePairing port from \(remotePairingPortCache) -> \(newPort) and retrying...")
             remotePairingPortCache = newPort
             minimuxer.set(MinimuxerParams(remotePairingPort: newPort))
-            return try await operation()
+            portChanged = true
+        } else {
+            portChanged = false
         }
-        throw error
+
+        let shouldForceRefresh = EndpointRecoveryPolicy.shouldForceRefresh(
+            portChanged: portChanged,
+            errorIsEndpointRelated: isEndpointRelatedRemotePairingError(error)
+        )
+
+        guard shouldForceRefresh else {
+            throw error
+        }
+
+        debugLog("[SideStore] Forcing endpoint refresh before retrying after error: \(error)")
+        await minimuxer.network.refreshEndpoint(force: true)
+
+        return try await operation()
     }
 }
 
