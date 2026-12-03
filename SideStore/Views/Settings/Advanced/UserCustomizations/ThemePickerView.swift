@@ -103,7 +103,7 @@ struct ThemePickerView: View {
                     // Mock Pill Button
                     Text("7 DAYS")
                         .font(.footnote.bold())
-                        .foregroundColor(Color(uiColor: themeManager.primaryColor.contrastingForeground))
+                        .foregroundColor(.white)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
                         .background(selectedColor)

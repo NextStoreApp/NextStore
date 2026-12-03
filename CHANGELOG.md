@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Set up automatic app refresh through Shortcuts using Settings > Refreshing Apps > Automatic Refresh.
 
 ### Fixed
+- Keep filled button labels white regardless of the selected accent.
 - Open the main tabs as soon as the local database is ready, without the empty launch tab or a separate loading screen.
 - Device endpoint: recover automatically when the RemotePairing port changes or the device endpoint was cleared, instead of requiring a reboot.
 - Wait for app startup before checking device readiness so a cold-start Shortcut does not fail just because minimuxer is still starting.
@@ -19,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pairing: a combined pairing file (Remote Pairing + Lockdown, as iLoader writes) is accepted instead of failing with "The pairing file format is ambiguous".
 - Pairing: load an existing pairing file at launch even when no protocol is marked preferred (no more prompt on every launch).
 - Apple ID sign-in: new anisette defaults (Mac server, Mac OS X client info), automatic client-info normalization, automatic adi.pb re-provisioning when the client identity changes, and Mac-only server failover.
-- Theme Manager shows the actual default accent and resets reliably; filled buttons and notifications use readable foreground colors.
+- Theme Manager shows the actual default accent and resets reliably; notifications use readable foreground colors.
 - Apply the selected accent to active tab titles and icons, View App IDs, and controls that previously used the default accent.
 - Keep the Settings navigation title visible in expanded and collapsed states on iOS.
 

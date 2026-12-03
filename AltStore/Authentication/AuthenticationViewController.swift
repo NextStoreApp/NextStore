@@ -47,8 +47,8 @@ final class AuthenticationViewController: UIViewController
         self.signInButton.activityIndicatorView.style = .medium
         let accent = UIColor.altPrimary
         self.signInButton.backgroundColor = accent
-        self.signInButton.setTitleColor(accent.contrastingForeground, for: .normal)
-        self.signInButton.activityIndicatorView.color = accent.contrastingForeground
+        self.signInButton.setTitleColor(.white, for: .normal)
+        self.signInButton.activityIndicatorView.color = .white
         
         for view in [self.appleIDBackgroundView!, self.passwordBackgroundView!, self.signInButton!]
         {
