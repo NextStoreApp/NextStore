@@ -110,10 +110,14 @@ class FeaturedViewController: UICollectionViewController
         }
         configuration.title = NSLocalizedString("Sources", comment: "")
         configuration.image = UIImage(systemName: "square.stack")
-        configuration.imagePadding = 5
+        configuration.imagePadding = 8
         configuration.imagePlacement = .leading
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)
+        configuration.titleLineBreakMode = .byTruncatingTail
 
         let button = UIButton(configuration: configuration)
+        button.setContentCompressionResistancePriority(UILayoutPriority(751), for: .horizontal)
+        button.sizeToFit()
         button.addTarget(self, action: #selector(showSources(_:)), for: .primaryActionTriggered)
         let item = UIBarButtonItem(customView: button)
         if #available(iOS 26.0, *)
