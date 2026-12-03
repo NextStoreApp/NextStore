@@ -117,6 +117,9 @@ extension SettingsViewController
 
 final class SettingsViewController: UITableViewController
 {
+    #if os(iOS)
+    private weak var themePickerNavigationItem: UINavigationItem?
+    #endif
     private var activeTeam: ALTTeam?
     private var accountStatus: AccountVerificationRow.Status = .completed
     private var accountVerificationTask: Task<Void, Never>?
@@ -232,6 +235,10 @@ final class SettingsViewController: UITableViewController
             navigationController?.navigationBar.scrollEdgeAppearance = appearance       // required for iOS 26, maybe enforce it in storyboard?
         }
         #endif 
+        #if os(iOS)
+        NotificationCenter.default.addObserver(self, selector: #selector(applySettingsTheme), name: ThemeManager.themeDidChangeNotification, object: nil)
+        self.applySettingsTheme()
+        #endif
         let nib = UINib(nibName: "SettingsHeaderFooterView", bundle: nil)
         self.prototypeHeaderFooterView = nib.instantiate(withOwner: nil, options: nil)[0] as? SettingsHeaderFooterView
         
@@ -274,6 +281,37 @@ final class SettingsViewController: UITableViewController
         configureReleaseChannelButton()
     }
     
+    #if os(iOS)
+    @objc private func applySettingsTheme()
+    {
+        let theme = ThemeManager.shared
+        let surface = theme.settingsSurfaceColor
+        self.tableView.backgroundColor = surface
+
+        let appearance: UINavigationBarAppearance?
+        if theme.customColor != nil
+        {
+            let themedAppearance = UINavigationBarAppearance()
+            themedAppearance.configureWithOpaqueBackground()
+            themedAppearance.backgroundColor = surface
+            themedAppearance.shadowColor = nil
+            themedAppearance.titleTextAttributes = [.foregroundColor: UIColor.white]
+            themedAppearance.largeTitleTextAttributes = [.foregroundColor: UIColor.white]
+            appearance = themedAppearance
+        }
+        else
+        {
+            appearance = nil
+        }
+
+        for item in [self.navigationItem, self.themePickerNavigationItem].compactMap({ $0 })
+        {
+            item.standardAppearance = appearance
+            item.scrollEdgeAppearance = appearance
+        }
+    }
+    #endif
+
     override func viewWillAppear(_ animated: Bool)
     {
         super.viewWillAppear(animated)
@@ -1088,8 +1126,14 @@ extension SettingsViewController
             {
             case .appIcon: break
             case .themeManager:
-                let vc = UIHostingController(rootView: ThemePickerView().appAccent(on: .settingsBackground))
+                let vc = UIHostingController(rootView: ThemePickerView())
+                #if os(iOS)
+                vc.view.backgroundColor = .clear
+                self.themePickerNavigationItem = vc.navigationItem
+                self.applySettingsTheme()
+                #else
                 vc.view.backgroundColor = .settingsBackground
+                #endif
                 self.navigationController?.pushViewController(vc, animated: true)
 
             }
