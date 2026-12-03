@@ -104,10 +104,6 @@ class FeaturedViewController: UICollectionViewController
         self.navigationItem.largeTitleDisplayMode = .always
 
         var configuration: UIButton.Configuration = .plain()
-        if #available(iOS 26.0, *)
-        {
-            configuration = .glass()
-        }
         configuration.title = NSLocalizedString("Sources", comment: "")
         configuration.image = UIImage(systemName: "square.stack")
         configuration.imagePadding = 8
@@ -119,12 +115,7 @@ class FeaturedViewController: UICollectionViewController
         button.setContentCompressionResistancePriority(UILayoutPriority(751), for: .horizontal)
         button.sizeToFit()
         button.addTarget(self, action: #selector(showSources(_:)), for: .primaryActionTriggered)
-        let item = UIBarButtonItem(customView: button)
-        if #available(iOS 26.0, *)
-        {
-            item.hidesSharedBackground = true
-        }
-        self.navigationItem.rightBarButtonItem = item
+        self.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: button)
         #endif
     }
     

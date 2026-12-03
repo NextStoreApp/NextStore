@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Keep filled button labels white regardless of the selected accent.
-- Give the Sources button in Browse more room for its icon and label on iOS.
+- Give the Sources button in Browse more room for its icon and label on iOS, and keep the Sources add button from jumping in size when the screen opens on iOS 26 and later.
 - Open the main tabs as soon as the local database is ready, without the empty launch tab or a separate loading screen.
 - Device endpoint: recover automatically when the RemotePairing port changes or the device endpoint was cleared, instead of requiring a reboot.
 - Wait for app startup before checking device readiness so a cold-start Shortcut does not fail just because minimuxer is still starting.
