@@ -56,7 +56,7 @@ struct BonjourDiscoveryView: View {
                     }
                 } label: {
                     Image(systemName: isAutoRefreshEnabled ? "antenna.radiowaves.left.and.right.circle.fill" : "antenna.radiowaves.left.and.right.circle")
-                        .foregroundColor(isAutoRefreshEnabled ? .blue : .secondary)
+                        .foregroundColor(isAutoRefreshEnabled ? .accentColor : .secondary)
                 }
                 
                 #if !os(tvOS)
@@ -258,7 +258,7 @@ struct ServiceTypesView: View {
                     }
                 } label: {
                     Image(systemName: isAutoRefreshEnabled ? "antenna.radiowaves.left.and.right.circle.fill" : "antenna.radiowaves.left.and.right.circle")
-                        .foregroundColor(isAutoRefreshEnabled ? .blue : .secondary)
+                        .foregroundColor(isAutoRefreshEnabled ? .accentColor : .secondary)
                 }
                 
                 #if !os(tvOS)
@@ -504,7 +504,7 @@ struct ServiceInstancesView: View {
                     }
                 } label: {
                     Image(systemName: isAutoRefreshEnabled ? "antenna.radiowaves.left.and.right.circle.fill" : "antenna.radiowaves.left.and.right.circle")
-                        .foregroundColor(isAutoRefreshEnabled ? .blue : .secondary)
+                        .foregroundColor(isAutoRefreshEnabled ? .accentColor : .secondary)
                 }
                 
                 #if !os(tvOS)
@@ -735,7 +735,7 @@ struct ServiceDetailView: View {
                     }
                 } label: {
                     Image(systemName: isAutoRefreshEnabled ? "antenna.radiowaves.left.and.right.circle.fill" : "antenna.radiowaves.left.and.right.circle")
-                        .foregroundColor(isAutoRefreshEnabled ? .blue : .secondary)
+                        .foregroundColor(isAutoRefreshEnabled ? .accentColor : .secondary)
                 }
                 
                 #if !os(tvOS)
@@ -1096,13 +1096,10 @@ struct ServiceDetailView: View {
     private var copiedBanner: some View {
         Text("Copied to Clipboard")
             .font(.subheadline.weight(.medium))
-            .foregroundColor(.white)
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
-            .background(
-                Capsule()
-                    .fill(Color.accentColor)
-            )
+            .appAccentFill()
+            .clipShape(Capsule())
             .padding(.bottom, 16)
     }
 }

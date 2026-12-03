@@ -111,7 +111,7 @@ class FeaturedViewController: UICollectionViewController
     {
         super.viewDidAppear(animated)
         
-        self.navigationController?.navigationBar.tintColor = .altPrimary
+        self.navigationController?.navigationBar.tintColor = UIColor.altPrimary.readableAccent(on: .altBackground)
     }
 }
 

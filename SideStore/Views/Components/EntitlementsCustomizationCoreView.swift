@@ -194,8 +194,7 @@ public struct EntitlementsCustomizationCoreView: View {
                     .font(.system(size: 16, weight: .bold))
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
-                    .background(Color.accentColor)
-                    .foregroundColor(.white)
+                    .appAccentFill()
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
         }
@@ -612,10 +611,9 @@ public struct EntitlementsCustomizationCoreView: View {
                     Text("Add")
                         .font(.system(size: 13, weight: .bold))
                 }
-                .foregroundColor(.white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(Color.accentColor)
+                .appAccentFill()
                 .clipShape(Capsule())
             }
             .buttonStyle(BorderlessButtonStyle())

@@ -31,7 +31,7 @@ class ErrorDetailsViewController: UIViewController
             self.title = NSLocalizedString("Error Details", comment: "")
         }
 
-        self.navigationController?.navigationBar.tintColor = .altPrimary
+        self.navigationController?.navigationBar.tintColor = UIColor.altPrimary.readableAccent(on: .altBackground)
 
         self.textView.isScrollEnabled = true
         self.textView.alwaysBounceVertical = true

@@ -30,7 +30,7 @@ class RevokeAlertViewController: UIViewController {
         
         updateButtonImage(keepLocalCheckboxButton, isChecked: isKeepLocalChecked)
         
-        keepLocalCheckboxButton.tintColor = .systemBlue
+        keepLocalCheckboxButton.tintColor = UIColor.altPrimary.readableAccent(on: .altBackground)
         keepLocalCheckboxButton.imageView?.contentMode = .scaleAspectFit
         keepLocalCheckboxButton.setContentHuggingPriority(.required, for: .horizontal)
         keepLocalCheckboxButton.setContentCompressionResistancePriority(.required, for: .horizontal)

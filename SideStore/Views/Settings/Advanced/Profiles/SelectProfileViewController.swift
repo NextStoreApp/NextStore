@@ -48,7 +48,7 @@ struct ProfileRowItemView: View {
 
                 if isCurrent {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.blue)
+                        .foregroundColor(.accentColor)
                         .font(.title3)
                 }
             }
@@ -195,6 +195,7 @@ final class SelectProfileViewController: UITableViewController {
         if #available(iOS 16.0, tvOS 16.0, *) {
             cell.contentConfiguration = UIHostingConfiguration {
                 ProfileRowItemView(profile: profile, isCurrent: isCurrent, matchingCert: matchingCert)
+                    .appAccent()
             }
         } else {
             cell.textLabel?.numberOfLines = 0

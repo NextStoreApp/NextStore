@@ -127,7 +127,7 @@ struct DevicesListView: View {
                             } label: {
                                 Label("Edit", systemImage: "pencil")
                             }
-                            .tint(.blue)
+                            .tint(.accentColor)
                         }
                         #endif
                         .contextMenu {

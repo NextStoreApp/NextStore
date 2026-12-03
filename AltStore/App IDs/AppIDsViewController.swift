@@ -57,6 +57,7 @@ final class AppIDsViewController: UICollectionViewController
     {
         super.viewWillAppear(animated)
         
+        self.navigationController?.navigationBar.tintColor = UIColor.altPrimary.readableAccent(on: .altBackground)
         self.updateActiveTeam()
         
         if !self.didInitialFetch

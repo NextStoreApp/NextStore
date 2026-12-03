@@ -156,7 +156,7 @@ struct AppInfoView: View {
                         } label: {
                             Image(systemName: showResignedProfile ? "checkmark.circle.fill" : "circle")
                                 .font(.subheadline)
-                                .foregroundColor(showResignedProfile ? .blue : .secondary)
+                                .foregroundColor(showResignedProfile ? .accentColor : .secondary)
                         }
                         .buttonStyle(BorderlessButtonStyle())
                     }) {
@@ -217,7 +217,7 @@ struct AppInfoView: View {
                         } label: {
                             Image(systemName: showResignedInfoPlist ? "checkmark.circle.fill" : "circle")
                                 .font(.subheadline)
-                                .foregroundColor(showResignedInfoPlist ? .blue : .secondary)
+                                .foregroundColor(showResignedInfoPlist ? .accentColor : .secondary)
                         }
                         .buttonStyle(BorderlessButtonStyle())
                     }) {
@@ -560,7 +560,7 @@ struct DeviceIDsView: View {
                     UIPasteboard.general.string = udid
                 }) {
                     Image(systemName: "doc.on.doc")
-                        .foregroundColor(.blue)
+                        .foregroundColor(.accentColor)
                 }
                 .buttonStyle(BorderlessButtonStyle())
                 #endif
@@ -719,7 +719,7 @@ struct ExtensionInfoView: View {
                     } label: {
                         Image(systemName: showResignedProfile ? "checkmark.circle.fill" : "circle")
                             .font(.subheadline)
-                            .foregroundColor(showResignedProfile ? .blue : .secondary)
+                            .foregroundColor(showResignedProfile ? .accentColor : .secondary)
                     }
                     .buttonStyle(BorderlessButtonStyle())
                 }) {
@@ -783,7 +783,7 @@ struct ExtensionInfoView: View {
                     } label: {
                         Image(systemName: showResignedInfoPlist ? "checkmark.circle.fill" : "circle")
                             .font(.subheadline)
-                            .foregroundColor(showResignedInfoPlist ? .blue : .secondary)
+                            .foregroundColor(showResignedInfoPlist ? .accentColor : .secondary)
                     }
                     .buttonStyle(BorderlessButtonStyle())
                 }) {

@@ -258,14 +258,6 @@ final class SettingsViewController: UITableViewController
         
         self.update()
         
-        #if !os(tvOS)
-        if let appearance = self.tabBarController?.tabBar.standardAppearance
-        {
-            appearance.stackedLayoutAppearance.normal.badgeBackgroundColor = .altPrimary
-            self.navigationController?.tabBarItem.scrollEdgeAppearance = appearance
-        }
-        #endif
-        
         // We can only configure the contentMode for a button's background image from Interface Builder.
         // This works, but it means buttons don't visually highlight because there's no foreground image.
         // As a workaround, we manually set the foreground image + contentMode here.
@@ -1063,7 +1055,7 @@ extension SettingsViewController
             }
         )
 
-        let vc = UIHostingController(rootView: anisetteServersView)
+        let vc = UIHostingController(rootView: anisetteServersView.appAccent())
         self.prepare(for: UIStoryboardSegue(identifier: "anisetteServers", source: self, destination: vc), sender: nil)
     }
 
@@ -1085,7 +1077,7 @@ extension SettingsViewController
             {
             case .disableAppLimit: break
             case .automaticRefresh:
-                let vc = UIHostingController(rootView: AutomaticRefreshView())
+                let vc = UIHostingController(rootView: AutomaticRefreshView().appAccent(on: .settingsBackground))
                 vc.view.backgroundColor = .settingsBackground
                 self.navigationController?.pushViewController(vc, animated: true)
             }
@@ -1096,7 +1088,7 @@ extension SettingsViewController
             {
             case .appIcon: break
             case .themeManager:
-                let vc = UIHostingController(rootView: ThemePickerView())
+                let vc = UIHostingController(rootView: ThemePickerView().appAccent(on: .settingsBackground))
                 vc.view.backgroundColor = .settingsBackground
                 self.navigationController?.pushViewController(vc, animated: true)
 
@@ -1119,11 +1111,11 @@ extension SettingsViewController
                     if let url = url {
                         verboseLog("[SettingsVC] Creating DirectoryExplorerView for: \(url.path)")
                         let view = DirectoryExplorerView(url: url, onSelectFolder: onSelectFolder)
-                        return UIHostingController(rootView: view)
+                        return UIHostingController(rootView: view.appAccent())
                     } else {
                         verboseLog("[SettingsVC] Creating root StorageExplorerView")
                         let view = StorageExplorerView(onSelectFolder: onSelectFolder)
-                        return UIHostingController(rootView: view)
+                        return UIHostingController(rootView: view.appAccent())
                     }
                 }
                 let vc = makeExplorerVC()
@@ -1132,7 +1124,7 @@ extension SettingsViewController
                 
             case .backupAndRestore:
                 let backupView = BackupAndRestoreView()
-                let vc = UIHostingController(rootView: backupView)
+                let vc = UIHostingController(rootView: backupView.appAccent(on: .settingsBackground))
                 vc.view.backgroundColor = .settingsBackground
                 vc.title = NSLocalizedString("Backup & Restore", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
@@ -1146,7 +1138,7 @@ extension SettingsViewController
             {
             case .healthCheck:
                 let healthCheckView = HealthCheckView()
-                let vc = UIHostingController(rootView: healthCheckView)
+                let vc = UIHostingController(rootView: healthCheckView.appAccent())
                 
                 #if !os(tvOS)
                 let appearance = UINavigationBarAppearance()
@@ -1161,7 +1153,7 @@ extension SettingsViewController
             case .refreshAttempts: break
             case .appOptions:
                 let userCustomizationsView = UserCustomizationsView()
-                let vc = UIHostingController(rootView: userCustomizationsView)
+                let vc = UIHostingController(rootView: userCustomizationsView.appAccent(on: .settingsBackground))
                 vc.view.backgroundColor = .settingsBackground
                 vc.title = NSLocalizedString("App Options", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
@@ -1176,7 +1168,7 @@ extension SettingsViewController
             {
             case .connectionConfig:
                 let connectionConfigView = ConnectionConfigView()
-                let vc = UIHostingController(rootView: connectionConfigView)
+                let vc = UIHostingController(rootView: connectionConfigView.appAccent())
 
                 #if !os(tvOS)
                 let appearance = UINavigationBarAppearance()
@@ -1189,13 +1181,13 @@ extension SettingsViewController
 
             case .anisette:
                 let view = AnisetteSettingsView(showServers: { [weak self] in self?.showAnisetteServers() })
-                let vc = UIHostingController(rootView: view)
+                let vc = UIHostingController(rootView: view.appAccent(on: .settingsBackground))
                 vc.view.backgroundColor = .settingsBackground
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
 
             case .refreshSideJITServer:
                 let jitConfigView = SideJITServerConfigView()
-                let vc = UIHostingController(rootView: jitConfigView)
+                let vc = UIHostingController(rootView: jitConfigView.appAccent())
                 #if !os(tvOS)
                 let appearance = UINavigationBarAppearance()
                 appearance.configureWithDefaultBackground()
@@ -1207,7 +1199,7 @@ extension SettingsViewController
 
             case .networkDiscovery:
                 let discoveryView = BonjourDiscoveryView()
-                let vc = UIHostingController(rootView: discoveryView)
+                let vc = UIHostingController(rootView: discoveryView.appAccent())
                 vc.view.backgroundColor = .settingsBackground
                 vc.title = NSLocalizedString("Network Discovery", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
@@ -1220,7 +1212,7 @@ extension SettingsViewController
             {
             case .pairingFileManagement:
                 let pairingView = PairingFileManagementView()
-                let vc = UIHostingController(rootView: pairingView)
+                let vc = UIHostingController(rootView: pairingView.appAccent(on: .settingsBackground))
                 #if !os(tvOS)
                 let appearance = UINavigationBarAppearance()
                 appearance.configureWithDefaultBackground()
@@ -1232,17 +1224,17 @@ extension SettingsViewController
 
             case .developerServices:
                 let developerServicesView = DeveloperServicesView(presentingViewController: self)
-                let vc = UIHostingController(rootView: developerServicesView)
+                let vc = UIHostingController(rootView: developerServicesView.appAccent())
                 self.prepare(for: UIStoryboardSegue(identifier: "developerServices", source: self, destination: vc), sender: nil)
 
             case .profileManagement:
                 let profileManagementView = ProfileManagementView(presentingViewController: self)
-                let vc = UIHostingController(rootView: profileManagementView)
+                let vc = UIHostingController(rootView: profileManagementView.appAccent())
                 self.prepare(for: UIStoryboardSegue(identifier: "profileManagement", source: self, destination: vc), sender: nil)
 
             case .certificateManagement:
                 let certificateManagementView = CertificatesView(presentingViewController: self)
-                let vc = UIHostingController(rootView: certificateManagementView)
+                let vc = UIHostingController(rootView: certificateManagementView.appAccent())
                 self.prepare(for: UIStoryboardSegue(identifier: "certificateManagement", source: self, destination: vc), sender: nil)
                 
             }
@@ -1252,13 +1244,13 @@ extension SettingsViewController
             switch row {
             case .developerOptions:
                 let developerOptionsView = DeveloperOptionsView()
-                let hostingController = UIHostingController(rootView: developerOptionsView)
+                let hostingController = UIHostingController(rootView: developerOptionsView.appAccent(on: .settingsBackground))
                 hostingController.view.backgroundColor = .settingsBackground
                 hostingController.title = NSLocalizedString("Developer Options", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)
             case .experimentalFeatures:
                 let experimentalFeaturesView = ExperimentalFeaturesView()
-                let hostingController = UIHostingController(rootView: experimentalFeaturesView)
+                let hostingController = UIHostingController(rootView: experimentalFeaturesView.appAccent(on: .settingsBackground))
                 hostingController.view.backgroundColor = .settingsBackground
                 hostingController.title = NSLocalizedString("Experimental Features", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: hostingController), sender: nil)

@@ -78,7 +78,7 @@ class AddSourceViewController: UICollectionViewController
         super.viewDidLoad()
                 
         self.navigationController?.isModalInPresentation = true
-        self.navigationController?.view.tintColor = .altPrimary
+        self.navigationController?.view.tintColor = UIColor.altPrimary.readableAccent(on: .altBackground)
         
         let layout = self.makeLayout()
         self.collectionView.collectionViewLayout = layout

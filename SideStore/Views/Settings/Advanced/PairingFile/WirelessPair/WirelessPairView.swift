@@ -116,21 +116,23 @@ struct WirelessPairView: View {
                 
                 // Main Button
                 SwiftUI.Button(action: togglePairing) {
-                    HStack {
+                    Group {
                         if viewModel.isAdvertising {
                             Text("Stop Pairing Server")
-                                .transition(.scale.combined(with: .opacity))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 56)
+                                .background(Color.red)
                         } else {
                             Text("Start Pairing Server")
-                                .transition(.scale.combined(with: .opacity))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 56)
+                                .appAccentFill()
                         }
                     }
                     .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(viewModel.isAdvertising ? Color.red : Color.accentColor)
                     .clipShape(Capsule())
+                    .transition(.scale.combined(with: .opacity))
                     .shadow(color: (viewModel.isAdvertising ? Color.red : Color.accentColor).opacity(0.3), radius: 10, y: 5)
                 }
                 .animation(.spring(response: 0.28, dampingFraction: 0.65), value: viewModel.isAdvertising)

@@ -570,7 +570,7 @@ public struct InfoPlistCustomizationCoreView: View {
                             Spacer()
                             Image(systemName: appendTeamID ? "checkmark.circle.fill" : "circle")
                                 .font(.system(size: 20))
-                                .foregroundColor(appendTeamID ? .blue : .secondary)
+                                .foregroundColor(appendTeamID ? .accentColor : .secondary)
                         }
                         .contentShape(Rectangle())
                     }
@@ -693,7 +693,7 @@ public struct InfoPlistCustomizationCoreView: View {
                             .foregroundColor(.secondary)
                     }
                 }
-                .toggleStyle(SwitchToggleStyle(tint: .blue))
+                .toggleStyle(SwitchToggleStyle(tint: .accentColor))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
 
@@ -709,7 +709,7 @@ public struct InfoPlistCustomizationCoreView: View {
                             .foregroundColor(.secondary)
                     }
                 }
-                .toggleStyle(SwitchToggleStyle(tint: .blue))
+                .toggleStyle(SwitchToggleStyle(tint: .accentColor))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
             }
@@ -734,7 +734,7 @@ public struct InfoPlistCustomizationCoreView: View {
                         Image(systemName: isShowingRawKeys ? "chevron.up" : "chevron.down")
                             .font(.system(size: 11, weight: .semibold))
                     }
-                    .foregroundColor(.blue)
+                    .foregroundColor(.accentColor)
                     .padding(.trailing, 16)
                 }
             }
@@ -769,7 +769,7 @@ public struct InfoPlistCustomizationCoreView: View {
                                 Text("Add")
                             }
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(.blue)
+                            .foregroundColor(.accentColor)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                         }
@@ -882,8 +882,7 @@ public struct InfoPlistCustomizationCoreView: View {
                     .font(.system(size: 16, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(Color.blue)
-                    .foregroundColor(.white)
+                    .appAccentFill()
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .buttonStyle(.plain)

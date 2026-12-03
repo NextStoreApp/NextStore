@@ -443,11 +443,10 @@ struct AnisetteDataView: View {
                             Spacer()
                             Label("Save Overrides", systemImage: "checkmark.circle.fill")
                                 .font(.system(size: 17, weight: .bold))
-                                .foregroundColor(.white)
                             Spacer()
                         }
                         .frame(height: 50)
-                        .background(Color.accentColor)
+                        .appAccentFill()
                         .cornerRadius(14)
                     }
                     .disabled(viewModel.clientInfo.isEmpty || viewModel.userAgent.isEmpty)
@@ -474,11 +473,10 @@ struct AnisetteDataView: View {
                                     Spacer()
                                     Label("Save Raw JSON", systemImage: "square.and.arrow.down.fill")
                                         .font(.system(size: 16, weight: .bold))
-                                        .foregroundColor(.white)
                                     Spacer()
                                 }
                                 .frame(height: 48)
-                                .background(Color.accentColor)
+                                .appAccentFill()
                                 .cornerRadius(12)
                             }
                             .disabled(viewModel.rawEditableJSON.isEmpty)

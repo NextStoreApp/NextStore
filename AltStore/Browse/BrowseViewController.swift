@@ -404,7 +404,7 @@ private extension BrowseViewController
         }
         else
         {
-            tintColor = .altPrimary
+            tintColor = UIColor.altPrimary.readableAccent(on: .altBackground)
             
             self.title = NSLocalizedString("Browse", comment: "")
             

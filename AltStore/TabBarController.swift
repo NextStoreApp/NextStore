@@ -48,14 +48,66 @@ final class TabBarController: UITabBarController
         super.viewDidLoad()
         debugLog("[TabBarController] viewDidLoad()")
         
+        #if os(tvOS)
         let browseNavigationController = self.viewControllers![Tab.browse.rawValue] as! UINavigationController
         browseNavigationController.tabBarItem.image = UIImage(systemName: "bag")
         
-        #if os(tvOS)
         let sourcesNavigationController = self.viewControllers![Tab.sources.rawValue] as! UINavigationController
         self.sourcesViewController = sourcesNavigationController.viewControllers.first as? SourcesViewController
+        #else
+        for case let navigationController as UINavigationController in self.viewControllers ?? []
+        {
+            guard let root = navigationController.viewControllers.first else { continue }
+            let symbol: String
+            switch root
+            {
+            case is NewsViewController: symbol = "newspaper"
+            case is FeaturedViewController: symbol = "bag"
+            case is MyAppsViewController: symbol = "square.grid.2x2"
+            case is SettingsViewController: symbol = "gearshape"
+            default: continue
+            }
+            guard let image = UIImage(systemName: symbol), let selectedImage = UIImage(systemName: symbol + ".fill") else { continue }
+            navigationController.tabBarItem.image = image.withRenderingMode(.alwaysTemplate)
+            navigationController.tabBarItem.selectedImage = selectedImage.withRenderingMode(.alwaysTemplate)
+        }
+        NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.updateAccent), name: ThemeManager.themeDidChangeNotification, object: nil)
+        self.updateAccent()
         #endif
     }
+
+    #if !os(tvOS)
+    @objc private func updateAccent()
+    {
+        let accent = UIColor.altPrimary
+        let selected = accent.readableAccent(on: .altBackground)
+        let badgeForeground = accent.contrastingForeground
+        self.tabBar.tintColor = selected
+
+        func apply(to appearance: UITabBarAppearance)
+        {
+            for layout in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance]
+            {
+                layout.selected.iconColor = selected
+                layout.selected.titleTextAttributes[.foregroundColor] = selected
+                for state in [layout.normal, layout.selected, layout.disabled, layout.focused]
+                {
+                    state.badgeBackgroundColor = accent
+                    state.badgeTextAttributes[.foregroundColor] = badgeForeground
+                }
+            }
+        }
+
+        let standard = self.tabBar.standardAppearance
+        apply(to: standard)
+        self.tabBar.standardAppearance = standard
+        if let scrollEdge = self.tabBar.scrollEdgeAppearance
+        {
+            apply(to: scrollEdge)
+            self.tabBar.scrollEdgeAppearance = scrollEdge
+        }
+    }
+    #endif
     
     override func viewDidAppear(_ animated: Bool)
     {
