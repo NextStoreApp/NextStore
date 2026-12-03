@@ -82,6 +82,13 @@ final class NoUpdatesCollectionViewCell: UICollectionViewCell
         self.button.setTitle("", for: .normal)
         self.button.setImage(image, for: .normal)
     }
+
+    func applyAccent(_ accent: UIColor)
+    {
+        self.blurView.backgroundColor = accent
+        self.textLabel.textColor = accent.contrastingForeground
+        self.button.tintColor = accent.contrastingForeground
+    }
 }
 
 final class UpdatesCollectionHeaderView: UICollectionReusableView

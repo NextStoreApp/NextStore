@@ -363,10 +363,10 @@ struct SideJITServerConfigView: View {
     private var copiedToastView: some View {
         Text("Copied to Clipboard")
             .font(.subheadline.weight(.medium))
-            .foregroundColor(.white)
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
-            .background(Capsule().fill(Color.accentColor))
+            .appAccentFill()
+            .clipShape(Capsule())
             .padding(.bottom, 16)
     }
     

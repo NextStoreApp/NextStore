@@ -78,6 +78,7 @@ class MyAppsViewController: UICollectionViewController
         NotificationCenter.default.addObserver(self, selector: #selector(MyAppsViewController.didFetchSource(_:)), name: AppManager.didFetchSourceNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(MyAppsViewController.importApp(_:)), name: AppDelegate.importAppDeepLinkNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(MyAppsViewController.appIDsViewControllerDidDismiss(_:)), name: AppIDsViewController.didDismissNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(MyAppsViewController.updateAccent), name: ThemeManager.themeDidChangeNotification, object: nil)
     }
     
     deinit {
@@ -195,6 +196,21 @@ class MyAppsViewController: UICollectionViewController
         if let pendingURL = self.pendingImportURL {
             self.pendingImportURL = nil
             self.presentImportDialog(for: pendingURL)
+        }
+    }
+
+    @objc private func updateAccent()
+    {
+        guard self.isViewLoaded else { return }
+        let accent = UIColor.altPrimary
+        self.sideloadingProgressView?.progressTintColor = accent
+        for case let footer as InstalledAppsCollectionFooterView in self.collectionView.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionFooter)
+        {
+            footer.button.tintColor = accent.readableAccent(on: .altBackground)
+        }
+        for case let cell as NoUpdatesCollectionViewCell in self.collectionView.visibleCells
+        {
+            cell.applyAccent(accent)
         }
     }
     
@@ -346,7 +362,7 @@ private extension MyAppsViewController
             
             cell.blurView.layer.cornerRadius = 20
             cell.blurView.layer.masksToBounds = true
-            cell.blurView.backgroundColor = .altPrimary
+            cell.applyAccent(.altPrimary)
             
             cell.button.addTarget(self, action: #selector(MyAppsViewController.showHiddenUpdatesAlert(_:)), for: .primaryActionTriggered)
             
@@ -1691,7 +1707,7 @@ private extension MyAppsViewController
     func showAppInfo(_ installedApp: InstalledApp)
     {
         let appInfoView = AppInfoView(installedApp: installedApp)
-        let hostingController = UIHostingController(rootView: appInfoView)
+        let hostingController = UIHostingController(rootView: appInfoView.appAccent())
         self.present(hostingController, animated: true, completion: nil)
     }
     
@@ -2016,6 +2032,7 @@ extension MyAppsViewController
             
         case .activeApps, .inactiveApps:
             let footerView = collectionView.dequeueReusableSupplementaryView(ofKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: "InstalledAppsFooter", for: indexPath) as! InstalledAppsCollectionFooterView
+            footerView.button.tintColor = UIColor.altPrimary.readableAccent(on: .altBackground)
             
             guard let team = self.activeTeam else { return footerView }
             switch team.type

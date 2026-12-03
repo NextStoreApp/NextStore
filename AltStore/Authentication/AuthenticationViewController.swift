@@ -45,7 +45,10 @@ final class AuthenticationViewController: UIViewController
         }
         
         self.signInButton.activityIndicatorView.style = .medium
-        self.signInButton.activityIndicatorView.color = .white
+        let accent = UIColor.altPrimary
+        self.signInButton.backgroundColor = accent
+        self.signInButton.setTitleColor(accent.contrastingForeground, for: .normal)
+        self.signInButton.activityIndicatorView.color = accent.contrastingForeground
         
         for view in [self.appleIDBackgroundView!, self.passwordBackgroundView!, self.signInButton!]
         {
@@ -187,8 +190,9 @@ private extension AuthenticationViewController
                     let toastView = ToastView(error: error)
                     toastView.show(in: self)
                     toastView.backgroundColor = .white
-                    toastView.textLabel.textColor = .altPrimary
-                    toastView.detailTextLabel.textColor = .altPrimary
+                    let foreground = UIColor.altPrimary.readableAccent(on: .white)
+                    toastView.textLabel.textColor = foreground
+                    toastView.detailTextLabel.textColor = foreground
                     self.toastView = toastView
                     
                     self.signInButton.isIndicatingActivity = false

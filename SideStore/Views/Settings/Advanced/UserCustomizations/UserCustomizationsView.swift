@@ -287,7 +287,7 @@ struct UserCustomizationsView: View {
                                     if selectedBackend == backend {
                                         Image(systemName: "checkmark")
                                             .font(.system(size: 16, weight: .bold))
-                                            .foregroundColor(Color(uiColor: ThemeManager.shared.primaryColor))
+                                            .foregroundColor(.accentColor)
                                     }
                                 }
                                 .padding(.horizontal, 16)

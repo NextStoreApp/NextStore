@@ -8,6 +8,7 @@
 
 import UIKit
 import Combine
+import NextStoreKit
 
 public struct ThemePreset: Identifiable, Equatable {
     public let id: String
@@ -35,30 +36,75 @@ public final class ThemeManager: ObservableObject {
 
     private static let userDefaultsKey = "userCustomThemeHex"
 
-    @Published public var primaryColor: UIColor {
-        didSet {
-            UserDefaults.standard.set(primaryColor.hexString, forKey: Self.userDefaultsKey)
-            NotificationCenter.default.post(name: Self.themeDidChangeNotification, object: primaryColor)
-            DispatchQueue.main.async {
-                if let window = UIApplication.alt_shared?.alt_keyWindow {
-                    window.tintColor = self.primaryColor
-                }
-            }
-        }
-    }
+    @Published public private(set) var customColor: UIColor?
+
+    public var primaryColor: UIColor { customColor ?? .defaultAltPrimary }
 
     private init() {
-        if let hex = UserDefaults.standard.string(forKey: Self.userDefaultsKey),
-           let color = UIColor(hex: hex) {
-            self.primaryColor = color
-        } else {
-            self.primaryColor = .defaultAltPrimary
-        }
+        self.customColor = UserDefaults.standard.string(forKey: Self.userDefaultsKey).flatMap { UIColor(hex: $0) }
+    }
+
+    public func setCustomColor(_ color: UIColor) {
+        guard let components = color.themeSRGBComponents else { return }
+        let opaqueColor = UIColor(red: components[0], green: components[1], blue: components[2], alpha: 1)
+        let hex = opaqueColor.hexString
+        guard customColor?.hexString != hex, let storedColor = UIColor(hex: hex) else { return }
+        UserDefaults.standard.set(hex, forKey: Self.userDefaultsKey)
+        self.customColor = storedColor
+        self.applyPrimaryColor()
     }
 
     public func resetToDefault() {
-        self.primaryColor = .defaultAltPrimary
         UserDefaults.standard.removeObject(forKey: Self.userDefaultsKey)
+        guard customColor != nil else { return }
+        self.customColor = nil
+        self.applyPrimaryColor()
+    }
+
+    private func applyPrimaryColor() {
+        DispatchQueue.main.async {
+            let accent = self.primaryColor
+            let tint = accent.readableAccent(on: .altBackground)
+            if let application = UIApplication.alt_shared {
+                for case let scene as UIWindowScene in application.connectedScenes {
+                    for window in scene.windows {
+                        window.tintColor = tint
+                    }
+                }
+            }
+            NotificationCenter.default.post(name: Self.themeDidChangeNotification, object: accent)
+        }
+    }
+}
+
+private extension UIColor {
+    var themeSRGBComponents: [CGFloat]? {
+        guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+              let components = cgColor.converted(to: colorSpace, intent: .relativeColorimetric, options: nil)?.components,
+              components.count == 4 else { return nil }
+        return components
+    }
+}
+
+extension UIColor {
+    var contrastingForeground: UIColor {
+        UIColor { traits in
+            guard let rgb = self.resolvedColor(with: traits).themeSRGBComponents else { return .white }
+            return AccentContrast.prefersDarkForeground(red: Double(rgb[0]), green: Double(rgb[1]), blue: Double(rgb[2])) ? .black : .white
+        }
+    }
+
+    func readableAccent(on background: UIColor) -> UIColor {
+        UIColor { traits in
+            let accent = self.resolvedColor(with: traits)
+            let surface = background.resolvedColor(with: traits)
+            guard let rgb = accent.themeSRGBComponents, let bg = surface.themeSRGBComponents else { return accent }
+            let adjusted = AccentContrast.readableForeground(
+                (Double(rgb[0]), Double(rgb[1]), Double(rgb[2])),
+                on: (Double(bg[0]), Double(bg[1]), Double(bg[2]))
+            )
+            return UIColor(red: CGFloat(adjusted.red), green: CGFloat(adjusted.green), blue: CGFloat(adjusted.blue), alpha: 1)
+        }
     }
 }
 

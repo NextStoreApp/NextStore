@@ -87,9 +87,12 @@ class ToastView: UIControl
         self.textLabel.text = text
         self.detailTextLabel.text = detailedText
 
-        self.backgroundColor = .altPrimary
-        self.textLabel.textColor = .white
-        self.detailTextLabel.textColor = .white
+        let accent = UIColor.altPrimary
+        let foreground = accent.contrastingForeground
+        self.backgroundColor = accent
+        self.textLabel.textColor = foreground
+        self.detailTextLabel.textColor = foreground
+        self.activityIndicatorView.color = foreground
 
         self.isAccessibilityElement = true
 
@@ -328,7 +331,7 @@ class ToastView: UIControl
 
         if opensErrorLog, case let configuration = UIImage.SymbolConfiguration(font: self.textLabel.font),
            let icon = UIImage(systemName: "chevron.right.circle", withConfiguration: configuration) {
-            let tintedIcon = icon.withTintColor(.white, renderingMode: .alwaysOriginal)
+            let tintedIcon = icon.withTintColor(self.textLabel.textColor ?? .white, renderingMode: .alwaysOriginal)
             let moreIconImageView = UIImageView(image: tintedIcon)
             moreIconImageView.translatesAutoresizingMaskIntoConstraints = false
             self.addSubview(moreIconImageView)

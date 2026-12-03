@@ -8,20 +8,37 @@
 
 import SwiftUI
 
-private extension Color {
-    static let settingsRowBackground = Color.white.opacity(0.15)
-    static let settingsDivider = Color.white.opacity(0.15)
-}
-
 struct ThemePickerView: View {
     @ObservedObject private var themeManager = ThemeManager.shared
-    @State private var selectedColor: Color = Color(uiColor: ThemeManager.shared.primaryColor)
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    private var settingsRowBackground: Color {
+        if reduceTransparency || colorSchemeContrast == .increased {
+            return Color(uiColor: .settingsHighlighted)
+        }
+        return .white.opacity(0.15)
+    }
+
+    private var settingsDivider: Color {
+        .white.opacity(colorSchemeContrast == .increased ? 0.55 : 0.22)
+    }
+
+    private var secondaryText: Color {
+        .white.opacity(colorSchemeContrast == .increased ? 1 : 0.8)
+    }
+
+    private var selectedColor: Color {
+        Color(uiColor: themeManager.primaryColor)
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 // Section 1: LIVE INTERFACE PREVIEW
                 previewSection
+                    .accessibilityHidden(true)
 
                 // Section 2: FULL SPECTRUM COLOR WHEEL & SELECTION
                 #if !os(tvOS)
@@ -46,34 +63,30 @@ struct ThemePickerView: View {
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .onAppear {
-            selectedColor = Color(uiColor: themeManager.primaryColor)
-        }
     }
 
     private var previewSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("LIVE INTERFACE PREVIEW")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(Color.white.opacity(0.6))
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(secondaryText)
                 .padding(.horizontal, 16)
             
             VStack(spacing: 16) {
-                HStack {
+                adaptiveRow {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("SideStore")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.headline)
                             .foregroundColor(.white)
                         Text("v0.6.0 • Installed")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(Color.white.opacity(0.6))
+                            .font(.footnote.weight(.medium))
+                            .foregroundColor(secondaryText)
                     }
-                    Spacer()
-                    
+                } trailing: {
                     // Mock Pill Button
                     Text("7 DAYS")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(.white)
+                        .font(.footnote.bold())
+                        .foregroundColor(Color(uiColor: themeManager.primaryColor.contrastingForeground))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
                         .background(selectedColor)
@@ -94,8 +107,8 @@ struct ThemePickerView: View {
                 
                 HStack {
                     Text("Active Theme Accent")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(Color.white.opacity(0.7))
+                        .font(.footnote.weight(.medium))
+                        .foregroundColor(secondaryText)
                     Spacer()
                     Circle()
                         .fill(selectedColor)
@@ -103,7 +116,7 @@ struct ThemePickerView: View {
                 }
             }
             .padding(16)
-            .background(Color.settingsRowBackground)
+            .background(settingsRowBackground)
             .cornerRadius(14)
         }
     }
@@ -112,27 +125,33 @@ struct ThemePickerView: View {
     private var colorWheelSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("COLOR SELECTION & WHEEL")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(Color.white.opacity(0.6))
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(secondaryText)
                 .padding(.horizontal, 16)
 
             VStack(spacing: 0) {
                 HStack {
                     Text("Full Spectrum Color Wheel")
-                        .font(.system(size: 17, weight: .bold))
+                        .font(.body.bold())
                         .foregroundColor(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)
                     Spacer()
-                    ColorPicker("", selection: $selectedColor, supportsOpacity: false)
-                        .labelsHidden()
-                        .onChange(of: selectedColor) { newColor in
-                            let uiColor = UIColor(newColor)
-                            themeManager.primaryColor = uiColor
-                        }
+                    ColorPicker(
+                        "Full Spectrum Color Wheel",
+                        selection: Binding(
+                            get: { selectedColor },
+                            set: { themeManager.setCustomColor(UIColor($0)) }
+                        ),
+                        supportsOpacity: false
+                    )
+                    .labelsHidden()
+                    .accessibilityLabel(Text("Full Spectrum Color Wheel"))
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             }
-            .background(Color.settingsRowBackground)
+            .background(settingsRowBackground)
             .cornerRadius(14)
         }
     }
@@ -141,63 +160,82 @@ struct ThemePickerView: View {
     private var presetsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("PRESET THEMES")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(Color.white.opacity(0.6))
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(secondaryText)
                 .padding(.horizontal, 16)
 
             VStack(spacing: 0) {
+                presetRow(
+                    title: Text("Default (SideStore Purple)"),
+                    hex: "#\(UIColor.defaultAltPrimary.hexString)",
+                    color: .defaultAltPrimary,
+                    isSelected: themeManager.customColor == nil,
+                    isLast: false
+                ) {
+                    themeManager.resetToDefault()
+                }
+
                 let presets = ThemePreset.presets
                 ForEach(0..<presets.count, id: \.self) { index in
                     let preset = presets[index]
-                    presetRow(preset: preset, isLast: index == presets.count - 1)
+                    presetRow(
+                        title: Text(preset.name),
+                        hex: preset.hex,
+                        color: preset.color,
+                        isSelected: themeManager.customColor?.hexString == String(preset.hex.dropFirst()),
+                        isLast: index == presets.count - 1
+                    ) {
+                        themeManager.setCustomColor(preset.color)
+                    }
                 }
             }
-            .background(Color.settingsRowBackground)
+            .background(settingsRowBackground)
             .cornerRadius(14)
         }
     }
 
-    private func presetRow(preset: ThemePreset, isLast: Bool) -> some View {
+    private func presetRow(title: Text, hex: String, color: UIColor, isSelected: Bool, isLast: Bool, action: @escaping () -> Void) -> some View {
         VStack(spacing: 0) {
-            SwiftUI.Button(action: {
-                let uiColor = preset.color
-                selectedColor = Color(uiColor: uiColor)
-                themeManager.primaryColor = uiColor
-            }) {
+            SwiftUI.Button(action: action) {
                 HStack {
                     Circle()
-                        .fill(Color(uiColor: preset.color))
+                        .fill(Color(uiColor: color))
                         .frame(width: 24, height: 24)
                         .overlay(
                             Circle()
                                 .stroke(Color.white.opacity(0.3), lineWidth: 1)
                         )
 
-                    Text(preset.name)
-                        .font(.system(size: 16, weight: .semibold))
+                    title
+                        .font(.body.weight(.semibold))
                         .foregroundColor(.white)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, 8)
 
                     Spacer()
 
-                    Text(preset.hex)
-                        .font(.system(size: 14, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.6))
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Text(hex)
+                            .font(.footnote.monospaced())
+                            .foregroundColor(secondaryText)
+                    }
 
-                    if isPresetSelected(preset) {
+                    if isSelected {
                         Image(systemName: "checkmark")
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(selectedColor)
+                            .foregroundColor(.white)
                             .padding(.leading, 8)
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             }
+            .accessibilityLabel(title)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
 
             if !isLast {
                 Rectangle()
-                    .fill(Color.settingsDivider)
+                    .fill(settingsDivider)
                     .frame(height: 0.5)
                     .padding(.horizontal, 16)
             }
@@ -205,24 +243,24 @@ struct ThemePickerView: View {
     }
 
     private var metricsSection: some View {
-        let uiColor = UIColor(selectedColor)
+        let uiColor = themeManager.primaryColor
         let rgb = uiColor.rgbComponents
         let hsl = uiColor.hslComponents
 
         return VStack(alignment: .leading, spacing: 8) {
             Text("PRECISE COLOR METRICS")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(Color.white.opacity(0.6))
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(secondaryText)
                 .padding(.horizontal, 16)
 
             VStack(spacing: 0) {
-                metricRow(label: "HEX Code", value: uiColor.hexString)
-                Rectangle().fill(Color.settingsDivider).frame(height: 0.5).padding(.horizontal, 16)
+                metricRow(label: "HEX Code", value: "#\(uiColor.hexString)")
+                Rectangle().fill(settingsDivider).frame(height: 0.5).padding(.horizontal, 16)
                 metricRow(label: "RGB Format", value: "R: \(rgb.r)  G: \(rgb.g)  B: \(rgb.b)")
-                Rectangle().fill(Color.settingsDivider).frame(height: 0.5).padding(.horizontal, 16)
+                Rectangle().fill(settingsDivider).frame(height: 0.5).padding(.horizontal, 16)
                 metricRow(label: "HSL Format", value: "H: \(hsl.h)°  S: \(hsl.s)%  L: \(hsl.l)%")
             }
-            .background(Color.settingsRowBackground)
+            .background(settingsRowBackground)
             .cornerRadius(14)
         }
     }
@@ -230,36 +268,52 @@ struct ThemePickerView: View {
     private var resetButtonSection: some View {
         SwiftUI.Button(action: {
             themeManager.resetToDefault()
-            selectedColor = Color(uiColor: themeManager.primaryColor)
         }) {
             HStack {
                 Spacer()
-                Text("Reset to SideStore Classic")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.red)
+                Text("Reset to Default")
+                    .font(.body.weight(.semibold))
+                    .foregroundColor(.white)
                 Spacer()
             }
             .padding(.vertical, 14)
-            .background(Color.settingsRowBackground)
+            .background(settingsRowBackground)
             .cornerRadius(14)
         }
     }
 
-    private func isPresetSelected(_ preset: ThemePreset) -> Bool {
-        return themeManager.primaryColor.hexString.uppercased() == preset.hex.uppercased()
+    @ViewBuilder
+    private func adaptiveRow<Leading: View, Trailing: View>(
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                leading()
+                trailing()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack {
+                leading()
+                Spacer()
+                trailing()
+            }
+        }
     }
 
     private func metricRow(label: String, value: String) -> some View {
-        HStack {
+        adaptiveRow {
             Text(label)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundColor(Color.white.opacity(0.8))
-            Spacer()
+                .font(.subheadline.weight(.medium))
+                .foregroundColor(secondaryText)
+        } trailing: {
             Text(value)
-                .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                .font(.subheadline.weight(.semibold).monospaced())
                 .foregroundColor(.white)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 }

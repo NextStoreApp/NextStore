@@ -200,7 +200,7 @@ struct CodeResourcesViewer: View {
                             NavigationLink(destination: ResourceTextViewer(title: "CodeResources XML", explicitContent: rawXML)) {
                                 HStack {
                                     Image(systemName: "doc.plaintext")
-                                        .foregroundColor(.blue)
+                                        .foregroundColor(.accentColor)
                                     Text("View Raw XML")
                                         .font(.subheadline)
                                 }

@@ -56,6 +56,7 @@ private extension Button
         if self.isEnabled
         {
             self.backgroundColor = self.tintColor
+            self.setTitleColor(self.tintColor.contrastingForeground, for: .normal)
         }
         else
         {

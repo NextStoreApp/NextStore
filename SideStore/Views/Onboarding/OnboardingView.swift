@@ -12,6 +12,9 @@ import UniformTypeIdentifiers
 
 struct OnboardingView: View {
     var onFinish: (() -> Void)? = nil
+    @ObservedObject private var themeManager = ThemeManager.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var currentStep = 0
     private let totalSteps = 5
 
@@ -29,35 +32,45 @@ struct OnboardingView: View {
                     .padding(.top, 8)
 
                 TabView(selection: $currentStep) {
-                    WelcomeStep(onNext: { currentStep += 1 })
+                    layoutStep(WelcomeStep(onNext: { currentStep += 1 }))
                         .tag(0)
 
-                    PairingFileStep(onNext: { currentStep += 1 })
+                    layoutStep(PairingFileStep(onNext: { currentStep += 1 }))
                         .tag(1)
 
-                    LocalDevVPNStep(onNext: { currentStep += 1 })
+                    layoutStep(LocalDevVPNStep(onNext: { currentStep += 1 }))
                         .tag(2)
 
-                    AppleIDStep(onNext: { currentStep += 1 })
+                    layoutStep(AppleIDStep(onNext: { currentStep += 1 }))
                         .tag(3)
 
-                    CompleteStep(onFinish: complete)
+                    layoutStep(CompleteStep(onFinish: complete))
                         .tag(4)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                .animation(.easeInOut(duration: 0.25), value: currentStep)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: currentStep)
                 #if !os(tvOS)
                     .highPriorityGesture(
                         DragGesture().onEnded { value in
                             if value.translation.width > 50, currentStep > 0, currentStep < totalSteps - 1 {
-                                withAnimation(.easeInOut(duration: 0.25)) {
-                                    currentStep -= 1
-                                }
+                                currentStep -= 1
                             }
-                        }
+                        },
+                        including: dynamicTypeSize.isAccessibilitySize ? .subviews : .all
                     )
                 #endif
             }
+        }
+        .appAccent()
+        .environmentObject(themeManager)
+    }
+
+    @ViewBuilder
+    private func layoutStep<Step: View>(_ step: Step) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            ScrollView { step.padding(.top, 12) }
+        } else {
+            step
         }
     }
 
@@ -74,6 +87,9 @@ struct OnboardingView: View {
             .padding(.vertical, 8)
             .background(.ultraThinMaterial)
             .clipShape(Capsule())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Setup progress"))
+            .accessibilityValue(Text("Step \(currentStep + 1) of \(totalSteps)"))
 
             if currentStep > 0 && currentStep < totalSteps - 1 {
                 HStack {
@@ -81,8 +97,9 @@ struct OnboardingView: View {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(.accentColor)
-                            .frame(width: 32, height: 32)
+                            .frame(width: 44, height: 44)
                     }
+                    .accessibilityLabel(Text("Back"))
                     Spacer()
                 }
             }
@@ -97,9 +114,36 @@ struct OnboardingView: View {
     }
 }
 
+private struct OnboardingPrimaryAction: ViewModifier {
+    @EnvironmentObject private var themeManager: ThemeManager
+    let isActive: Bool
+    let cornerRadius: CGFloat
+
+    init(isActive: Bool = true, cornerRadius: CGFloat = 14) {
+        self.isActive = isActive
+        self.cornerRadius = cornerRadius
+    }
+
+    func body(content: Content) -> some View {
+        let accent = themeManager.primaryColor
+        return content
+            .font(.headline)
+            .foregroundColor(isActive ? Color(uiColor: accent.contrastingForeground) : .primary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(isActive ? Color(uiColor: accent) : Color.gray.opacity(0.4))
+            .cornerRadius(cornerRadius)
+    }
+}
+
 private struct WelcomeStep: View {
     let onNext: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isBreathing = false
+
+    private var shouldBreathe: Bool {
+        isBreathing && !reduceMotion
+    }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -111,13 +155,13 @@ private struct WelcomeStep: View {
                 .frame(width: 96, height: 96)
                 .cornerRadius(22)
                 .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: 4)
-                .scaleEffect(isBreathing ? 1.05 : 1.0)
-                .animation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: isBreathing)
+                .scaleEffect(shouldBreathe ? 1.05 : 1.0)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: shouldBreathe)
                 .onAppear { isBreathing = true }
 
             VStack(spacing: 8) {
                 Text(NSLocalizedString("Welcome to SideStore", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.title.bold())
                     .multilineTextAlignment(.center)
 
                 Text(NSLocalizedString("Sideload and refresh apps directly on your device, untethered from a computer.", comment: ""))
@@ -160,12 +204,7 @@ private struct WelcomeStep: View {
 
             SwiftUI.Button(action: onNext) {
                 Text(NSLocalizedString("Get Started", comment: ""))
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.accentColor)
-                    .cornerRadius(14)
+                    .modifier(OnboardingPrimaryAction())
             }
             .frame(maxWidth: 420)
             .padding(.horizontal, 24)
@@ -212,7 +251,7 @@ private struct PairingFileStep: View {
 
             VStack(spacing: 8) {
                 Text(NSLocalizedString("Pairing File", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.title.bold())
 
                 Text(String(
                     format: NSLocalizedString("SideStore uses a pairing file (.mobiledevicepairing or .plist) generated by your computer to talk to %@ device services.", comment: ""),
@@ -277,12 +316,7 @@ private struct PairingFileStep: View {
             VStack(spacing: 12) {
                 SwiftUI.Button(action: onNext) {
                     Text(NSLocalizedString("Continue", comment: ""))
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(hasPairingFile ? Color.accentColor : Color.gray.opacity(0.4))
-                        .cornerRadius(14)
+                        .modifier(OnboardingPrimaryAction(isActive: hasPairingFile))
                 }
                 .disabled(!hasPairingFile)
 
@@ -373,7 +407,7 @@ private struct LocalDevVPNStep: View {
 
             VStack(spacing: 8) {
                 Text(NSLocalizedString("LocalDevVPN", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.title.bold())
 
                 Text(NSLocalizedString("SideStore communicates with on-device services over a local loopback VPN. Enable LocalDevVPN before verifying.", comment: ""))
                     .font(.subheadline)
@@ -444,12 +478,7 @@ private struct LocalDevVPNStep: View {
             VStack(spacing: 12) {
                 SwiftUI.Button(action: onNext) {
                     Text(NSLocalizedString("Continue", comment: ""))
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(isConnected ? Color.accentColor : Color.gray.opacity(0.4))
-                        .cornerRadius(14)
+                        .modifier(OnboardingPrimaryAction(isActive: isConnected))
                 }
                 .disabled(!isConnected)
 
@@ -527,6 +556,8 @@ private struct LocalDevVPNStep: View {
 
 private struct AppleIDStep: View {
     let onNext: () -> Void
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isAuthenticated = AuthManager.shared.isAuthenticated
     @State private var isSigningIn = false
     @State private var errorMessage: String? = nil
@@ -540,11 +571,11 @@ private struct AppleIDStep: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 80, height: 80)
                 .foregroundColor(isAuthenticated ? .green : .accentColor)
-                .animation(.easeInOut, value: isAuthenticated)
+                .animation(reduceMotion ? nil : .easeInOut, value: isAuthenticated)
 
             VStack(spacing: 8) {
                 Text(NSLocalizedString("Apple ID", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.title.bold())
 
                 Text(NSLocalizedString("SideStore requires an Apple ID to create development certificates and provisioning profiles for signing apps.", comment: ""))
                     .font(.subheadline)
@@ -587,19 +618,14 @@ private struct AppleIDStep: View {
                     HStack(spacing: 8) {
                         if isSigningIn {
                             ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                .progressViewStyle(CircularProgressViewStyle(tint: Color(uiColor: themeManager.primaryColor.contrastingForeground)))
                                 .padding(.trailing, 4)
                         } else {
                             Image(systemName: "key.fill")
                         }
                         Text(NSLocalizedString("Sign In with Apple ID", comment: ""))
                     }
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.accentColor)
-                    .cornerRadius(12)
+                    .modifier(OnboardingPrimaryAction(cornerRadius: 12))
                 }
                 .disabled(isSigningIn)
                 .frame(maxWidth: 420)
@@ -619,12 +645,7 @@ private struct AppleIDStep: View {
             VStack(spacing: 12) {
                 SwiftUI.Button(action: onNext) {
                     Text(NSLocalizedString("Continue", comment: ""))
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(isAuthenticated ? Color.accentColor : Color.gray.opacity(0.4))
-                        .cornerRadius(14)
+                        .modifier(OnboardingPrimaryAction(isActive: isAuthenticated))
                 }
                 .disabled(!isAuthenticated && !isSigningIn)
 
@@ -667,7 +688,7 @@ private struct CompleteStep: View {
                 Text(hasPairingFile
                     ? NSLocalizedString("You're All Set!", comment: "")
                     : NSLocalizedString("Setup Incomplete", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.title.bold())
 
                 Text(hasPairingFile
                     ? NSLocalizedString("SideStore setup is complete. You can now install and refresh apps.", comment: "")
@@ -703,12 +724,7 @@ private struct CompleteStep: View {
 
             SwiftUI.Button(action: onFinish) {
                 Text(NSLocalizedString("Open SideStore", comment: ""))
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.accentColor)
-                    .cornerRadius(14)
+                    .modifier(OnboardingPrimaryAction())
             }
             .frame(maxWidth: 420)
             .padding(.horizontal, 24)
