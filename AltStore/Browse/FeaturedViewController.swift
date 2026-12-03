@@ -103,7 +103,24 @@ class FeaturedViewController: UICollectionViewController
         
         self.navigationItem.largeTitleDisplayMode = .always
 
-        self.navigationItem.rightBarButtonItem = UIBarButtonItem(title: NSLocalizedString("Sources", comment: ""), style: .plain, target: self, action: #selector(showSources(_:)))
+        var configuration: UIButton.Configuration = .plain()
+        if #available(iOS 26.0, *)
+        {
+            configuration = .glass()
+        }
+        configuration.title = NSLocalizedString("Sources", comment: "")
+        configuration.image = UIImage(systemName: "square.stack")
+        configuration.imagePadding = 5
+        configuration.imagePlacement = .leading
+
+        let button = UIButton(configuration: configuration)
+        button.addTarget(self, action: #selector(showSources(_:)), for: .primaryActionTriggered)
+        let item = UIBarButtonItem(customView: button)
+        if #available(iOS 26.0, *)
+        {
+            item.hidesSharedBackground = true
+        }
+        self.navigationItem.rightBarButtonItem = item
         #endif
     }
     
@@ -118,7 +135,7 @@ class FeaturedViewController: UICollectionViewController
 private extension FeaturedViewController
 {
     #if os(iOS)
-    @objc func showSources(_ sender: UIBarButtonItem)
+    @objc func showSources(_ sender: UIButton)
     {
         (self.tabBarController as? TabBarController)?.presentSources(sender)
     }
