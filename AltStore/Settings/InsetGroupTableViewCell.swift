@@ -32,6 +32,18 @@ class InsetGroupTableViewCell: UITableViewCell
 #endif
     
     @IBInspectable var isSelectable: Bool = false
+
+    var fillColor = UIColor.white.withAlphaComponent(0.25) {
+        didSet {
+            self.update()
+        }
+    }
+
+    var highlightedFillColor = UIColor.white.withAlphaComponent(0.55) {
+        didSet {
+            self.update()
+        }
+    }
     
     private let separatorView = UIView()
     private let insetView = UIView()
@@ -141,11 +153,11 @@ private extension InsetGroupTableViewCell
         
         if self.isSelectable && (self.isHighlighted || self.isSelected)
         {
-            self.insetView.backgroundColor = UIColor.white.withAlphaComponent(0.55)
+            self.insetView.backgroundColor = self.highlightedFillColor
         }
         else
         {
-            self.insetView.backgroundColor = UIColor.white.withAlphaComponent(0.25)
+            self.insetView.backgroundColor = self.fillColor
         }
     }
 }

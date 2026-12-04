@@ -228,6 +228,9 @@ final class SettingsViewController: UITableViewController
         let appearance = theme.settingsNavigationAppearance()
         self.navigationItem.standardAppearance = appearance
         self.navigationItem.scrollEdgeAppearance = appearance
+        if #available(iOS 17.0, *), let navigationController = self.navigationController {
+            theme.applySettingsInterfaceLevel(to: navigationController)
+        }
         #endif
         let nib = UINib(nibName: "SettingsHeaderFooterView", bundle: nil)
         self.prototypeHeaderFooterView = nib.instantiate(withOwner: nil, options: nil)[0] as? SettingsHeaderFooterView
@@ -908,6 +911,12 @@ extension SettingsViewController
 
     override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath)
     {
+        #if os(iOS)
+        if let insetCell = cell as? InsetGroupTableViewCell {
+            insetCell.fillColor = .legacySettingsMenuRowBackground
+            insetCell.highlightedFillColor = .legacySettingsMenuHighlightedRowBackground
+        }
+        #endif
         if Section.allCases[indexPath.section] == .account {
             if indexPath.row == 2, let insetCell = cell as? InsetGroupTableViewCell {
                 insetCell.style = (self.accountStatus == .completed) ? .bottom : .middle

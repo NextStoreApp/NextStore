@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Theme Manager shows the actual default accent and resets reliably; notifications use readable foreground colors.
 - Apply the selected accent to active tab titles and icons, View App IDs, and controls that previously used the default accent.
 - Keep the Settings navigation title visible on iOS 26 and later, including while holding a back swipe from a Settings subpage.
+- Use the standard iOS grouped row colors for Settings rows in Dark Mode: rows no longer look muddy gray in the Settings menu, Theme Manager, Change App Icon, and Support the team, and no longer blend into the graphite background on Settings subpages when OLED Mode is off.
 
 ### Changed
 - Use graphite or OLED black page backgrounds throughout Settings on iOS, including Theme Manager, How it works, and Support the team. The selected accent still colors controls.
