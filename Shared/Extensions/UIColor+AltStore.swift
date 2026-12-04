@@ -41,30 +41,55 @@ public extension UIColor
     private static let defaultAltBackground = namedColor("Background")!
     static let altBackground = neutralBackground(light: defaultAltBackground)
     static let settingsMenuBackground = neutralBackground(light: .settingsBackground)
+    static let settingsMenuRowBackground = neutralRowBackground(.secondarySystemGroupedBackground, light: .white.withAlphaComponent(0.25))
+    static let settingsMenuHighlightedRowBackground = neutralRowBackground(.tertiarySystemGroupedBackground, light: .white.withAlphaComponent(0.4))
     #if os(iOS)
     static let legacySettingsMenuBackground = neutralBackground(light: neutralDarkBackground(oledMode: false, traits: UITraitCollection(userInterfaceStyle: .dark)))
+    static let legacySettingsMenuRowBackground = neutralRowBackground(.secondarySystemGroupedBackground, light: neutralDarkRowBackground(.secondarySystemGroupedBackground, oledMode: false))
+    static let legacySettingsMenuHighlightedRowBackground = neutralRowBackground(.tertiarySystemGroupedBackground, light: neutralDarkRowBackground(.tertiarySystemGroupedBackground, oledMode: false))
     #endif
 
     static func neutralDarkBackground(oledMode: Bool, traits: UITraitCollection) -> UIColor {
         oledMode ? .black : defaultAltBackground.resolvedColor(with: traits)
     }
 
+    static func neutralDarkRowBackground(_ color: UIColor, oledMode: Bool) -> UIColor {
+        color.resolvedColor(with: UITraitCollection(traitsFrom: [
+            UITraitCollection(userInterfaceStyle: .dark),
+            UITraitCollection(userInterfaceLevel: oledMode ? .base : .elevated)
+        ]))
+    }
+
     private static func neutralBackground(light: UIColor) -> UIColor {
         #if os(iOS)
         return UIColor { traits in
             guard traits.userInterfaceStyle == .dark else { return light.resolvedColor(with: traits) }
-            let oledMode: Bool
-            if #available(iOS 17.0, *) {
-                oledMode = traits[OLEDModeTrait.self]
-            } else {
-                oledMode = false
-            }
-            return neutralDarkBackground(oledMode: oledMode, traits: traits)
+            return neutralDarkBackground(oledMode: isOLEDMode(traits), traits: traits)
         }
         #else
         return light
         #endif
     }
+
+    private static func neutralRowBackground(_ color: UIColor, light: UIColor) -> UIColor {
+        #if os(iOS)
+        return UIColor { traits in
+            guard traits.userInterfaceStyle == .dark else { return light.resolvedColor(with: traits) }
+            return neutralDarkRowBackground(color, oledMode: isOLEDMode(traits))
+        }
+        #else
+        return light
+        #endif
+    }
+
+    #if os(iOS)
+    private static func isOLEDMode(_ traits: UITraitCollection) -> Bool {
+        if #available(iOS 17.0, *) {
+            return traits[OLEDModeTrait.self]
+        }
+        return false
+    }
+    #endif
 
     static var settingsBackground: UIColor {
         return namedColor("SettingsBackground")!

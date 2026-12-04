@@ -54,6 +54,18 @@ public final class ThemeManager: ObservableObject {
         }
     }
 
+    @available(iOS 17.0, *)
+    @MainActor
+    func applySettingsInterfaceLevel(to navigationController: UINavigationController) {
+        let applyLevel = { (controller: UINavigationController) in
+            controller.traitOverrides.userInterfaceLevel = controller.traitCollection[OLEDModeTrait.self] ? .base : .elevated
+        }
+        applyLevel(navigationController)
+        navigationController.registerForTraitChanges([OLEDModeTrait.self]) { (controller: UINavigationController, _: UITraitCollection) in
+            applyLevel(controller)
+        }
+    }
+
     @MainActor
     func settingsNavigationAppearance() -> UINavigationBarAppearance {
         let appearance = UINavigationBarAppearance()
@@ -81,7 +93,7 @@ public final class ThemeManager: ObservableObject {
 
     var settingsSolidRowColor: UIColor {
         #if os(iOS)
-        return UIColor(white: 0.24, alpha: 1)
+        return .legacySettingsMenuRowBackground
         #else
         return .settingsHighlighted
         #endif

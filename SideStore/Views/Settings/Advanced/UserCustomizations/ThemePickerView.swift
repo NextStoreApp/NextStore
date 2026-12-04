@@ -13,12 +13,18 @@ struct ThemePickerView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
 
     private var settingsRowBackground: Color {
+        #if os(iOS)
+        let oledMode = colorScheme == .dark && themeManager.isOLEDModeEnabled
+        return Color(uiColor: .neutralDarkRowBackground(.secondarySystemGroupedBackground, oledMode: oledMode))
+        #else
         if reduceTransparency || colorSchemeContrast == .increased {
             return Color(uiColor: themeManager.settingsSolidRowColor)
         }
         return .white.opacity(0.15)
+        #endif
     }
 
     private var settingsDivider: Color {

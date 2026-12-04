@@ -156,7 +156,11 @@ private extension AltAppIconsViewController
             var config = cell.defaultContentConfiguration()
             config.text = icon.name
             config.textProperties.font = font
+            #if os(iOS)
+            config.textProperties.color = .white
+            #else
             config.textProperties.color = .label
+            #endif
 
             let image = UIImage(named: icon.imageName)
             config.image = image
@@ -182,15 +186,17 @@ private extension AltAppIconsViewController
                 if let state = cell?.configurationState, state.isHighlighted 
                 {
                     // Highlighted, so use darker white for background.
-                    return .white.withAlphaComponent(0.4)
+                    return .settingsMenuHighlightedRowBackground
                 }
                 
-                return .white.withAlphaComponent(0.25)
+                return .settingsMenuRowBackground
             }
             cell.backgroundConfiguration = backgroundConfiguration
                         
+            #if !os(iOS)
             // Ensure text is legible on green background.
             cell.overrideUserInterfaceStyle = .dark
+            #endif
         }
         
         return dataSource
