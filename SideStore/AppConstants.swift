@@ -47,6 +47,7 @@ public enum AppConstants {
     public enum Bonjour {
         public static let defaultDomain                         = "local."
         public static let defaultDiscoveryTimeout: TimeInterval = 2.0
+        public static let servicePortResolveTimeout: TimeInterval = 2.5
         public static let periodicRefreshInterval: TimeInterval = 6.0
     }
     

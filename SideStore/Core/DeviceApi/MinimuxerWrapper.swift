@@ -66,16 +66,14 @@ private func resolveDiscoveredRemotePairingPort() async -> UInt16? {
     if overridePort > 0 && overridePort <= 65535 {
         return UInt16(overridePort)
     }
-    if let resolved = await BonjourDiscoveryManager.resolveFirstService(
+    if let port = await LocalServicePortResolver.resolvePort(
         ofType: AppConstants.Minimuxer.remotePairingDaemonServiceType,
-        timeout: AppConstants.Bonjour.defaultDiscoveryTimeout,
-        isPreferredCandidate: { res in
-            res.interfaces.contains { $0.name == "lo0" || $0.name.hasPrefix("lo") }
-        }
+        browseTimeout: AppConstants.Bonjour.defaultDiscoveryTimeout,
+        resolveTimeout: AppConstants.Bonjour.servicePortResolveTimeout
     ) {
-        debugLog("[SideStore] Discovered RemotePairing port via Bonjour: \(resolved.port)")
-        UserDefaults.standard.lastDiscoveredRemotePairingPort = Int(resolved.port)
-        return resolved.port
+        debugLog("[SideStore] Discovered RemotePairing port via Bonjour: \(port)")
+        UserDefaults.standard.lastDiscoveredRemotePairingPort = Int(port)
+        return port
     }
     return nil
 }
