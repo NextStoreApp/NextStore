@@ -108,11 +108,10 @@ final class SourcesViewController: UICollectionViewController
         buttonConfiguration.baseBackgroundColor = .altPrimary
         buttonConfiguration.baseForegroundColor = .white
         buttonConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 22, bottom: 12, trailing: 22)
-        let buttonFontDescriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body).bolded()
-        let buttonFont = UIFont(descriptor: buttonFontDescriptor, size: 0)
         buttonConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = buttonFont
+            let buttonFontDescriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body).bolded()
+            outgoing.font = UIFont(descriptor: buttonFontDescriptor, size: 0)
             return outgoing
         }
         self.placeholderViewButton.configuration = buttonConfiguration
