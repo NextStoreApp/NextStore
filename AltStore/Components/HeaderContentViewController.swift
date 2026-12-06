@@ -164,6 +164,7 @@ class HeaderContentViewController<Header: UIView, Content: ScrollableContentView
         self.contentViewController = self.makeContentViewController()
         self.contentViewController.view.frame = self.view.bounds
         self.contentViewController.view.layer.cornerRadius = 38
+        self.contentViewController.view.layer.cornerCurve = .continuous
         self.contentViewController.view.layer.masksToBounds = true
         
         self.addChild(self.contentViewController)
@@ -173,6 +174,7 @@ class HeaderContentViewController<Header: UIView, Content: ScrollableContentView
         self.contentViewControllerShadowView = UIView()
         self.contentViewControllerShadowView.backgroundColor = .altBackground
         self.contentViewControllerShadowView.layer.cornerRadius = 38
+        self.contentViewControllerShadowView.layer.cornerCurve = .continuous
         self.contentViewControllerShadowView.layer.shadowColor = UIColor.black.cgColor
         self.contentViewControllerShadowView.layer.shadowOffset = CGSize(width: 0, height: -1)
         self.contentViewControllerShadowView.layer.shadowRadius = 10

@@ -239,6 +239,7 @@ class ToastView: UIControl
 
         let minimumHeight = self.textLabel.font.lineHeight.rounded() + 18
         self.layer.cornerRadius = minimumHeight / 2
+        self.layer.cornerCurve = .continuous
 
         if let superview = self.superview {
             let width = superview.bounds.width - superview.safeAreaInsets.left - superview.safeAreaInsets.right - (self.edgeOffset.horizontal * 2)

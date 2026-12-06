@@ -56,6 +56,7 @@ final class AuthenticationViewController: UIViewController
             view.clipsToBounds = true
             #endif
             view.layer.cornerRadius = 16
+            view.layer.cornerCurve = .continuous
         }
 
         self.appleIDTextField.autocapitalizationType = .none

@@ -41,6 +41,7 @@ class SourceHeaderView: NibView
     {
         self.clipsToBounds = true
         self.layer.cornerRadius = 22
+        self.layer.cornerCurve = .continuous
         
         self.iconImageView.clipsToBounds = true
         
@@ -57,6 +58,7 @@ class SourceHeaderView: NibView
         
         self.websiteButtonContainerView.clipsToBounds = true
         self.websiteButtonContainerView.layer.cornerRadius = 14 // 22 - inset (8)
+        self.websiteButtonContainerView.layer.cornerCurve = .continuous
         self.websiteButtonContainerView.heightAnchor.constraint(equalToConstant: 50).isActive = true
         
         if let stackView = self.findVerticalStackView(in: self)

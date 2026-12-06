@@ -86,6 +86,7 @@ final class AppViewController: UIViewController
         self.contentViewControllerShadowView = UIView()
         self.contentViewControllerShadowView.backgroundColor = .altBackground
         self.contentViewControllerShadowView.layer.cornerRadius = 38
+        self.contentViewControllerShadowView.layer.cornerCurve = .continuous
         self.contentViewControllerShadowView.layer.shadowColor = UIColor.black.cgColor
         self.contentViewControllerShadowView.layer.shadowOffset = CGSize(width: 0, height: -1)
         self.contentViewControllerShadowView.layer.shadowRadius = 10
@@ -95,6 +96,7 @@ final class AppViewController: UIViewController
         self.contentView.addGestureRecognizer(self.scrollView.panGestureRecognizer)
         
         self.contentViewController.view.layer.cornerRadius = 38
+        self.contentViewController.view.layer.cornerCurve = .continuous
         self.contentViewController.view.layer.masksToBounds = true
         
         self.contentViewController.tableView.panGestureRecognizer.require(toFail: self.scrollView.panGestureRecognizer)

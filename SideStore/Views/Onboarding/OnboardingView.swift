@@ -117,11 +117,9 @@ struct OnboardingView: View {
 private struct OnboardingPrimaryAction: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
     let isActive: Bool
-    let cornerRadius: CGFloat
 
-    init(isActive: Bool = true, cornerRadius: CGFloat = 14) {
+    init(isActive: Bool = true) {
         self.isActive = isActive
-        self.cornerRadius = cornerRadius
     }
 
     func body(content: Content) -> some View {
@@ -131,8 +129,7 @@ private struct OnboardingPrimaryAction: ViewModifier {
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(isActive ? Color(uiColor: accent) : Color.gray.opacity(0.4))
-            .cornerRadius(cornerRadius)
+            .background(isActive ? Color(uiColor: accent) : Color.gray.opacity(0.4), in: Capsule())
     }
 }
 
@@ -624,7 +621,7 @@ private struct AppleIDStep: View {
                         }
                         Text(NSLocalizedString("Sign In with Apple ID", comment: ""))
                     }
-                    .modifier(OnboardingPrimaryAction(cornerRadius: 12))
+                    .modifier(OnboardingPrimaryAction())
                 }
                 .disabled(isSigningIn)
                 .frame(maxWidth: 420)
