@@ -37,6 +37,17 @@ class ToastView: UIControl
     public let textLabel = UILabel()
     public let detailTextLabel = UILabel()
     public let activityIndicatorView = UIActivityIndicatorView(style: .medium)
+    private let iconImageView = UIImageView()
+
+    var foregroundColor: UIColor? {
+        get { self.textLabel.textColor }
+        set {
+            self.textLabel.textColor = newValue
+            self.detailTextLabel.textColor = newValue
+            self.activityIndicatorView.color = newValue
+            self.iconImageView.tintColor = newValue
+        }
+    }
 
     var presentationEdge: PresentationEdge = .bottom {
         didSet {
@@ -90,9 +101,7 @@ class ToastView: UIControl
         let accent = UIColor.altPrimary
         let foreground = accent.contrastingForeground
         self.backgroundColor = accent
-        self.textLabel.textColor = foreground
-        self.detailTextLabel.textColor = foreground
-        self.activityIndicatorView.color = foreground
+        self.foregroundColor = foreground
 
         self.isAccessibilityElement = true
 
@@ -134,6 +143,8 @@ class ToastView: UIControl
         let detailText = ErrorProcessing(mode).getDescription(error: error)
 
         self.init(text: text, detailText: detailText)
+        self.iconImageView.image = UIImage(systemName: "exclamationmark.triangle.fill")
+        self.iconImageView.isHidden = false
     }
 
     required init(coder aDecoder: NSCoder) {
@@ -170,6 +181,14 @@ class ToastView: UIControl
 
         activityIndicatorView.hidesWhenStopped = true
 
+        iconImageView.isHidden = true
+        iconImageView.contentMode = .scaleAspectFit
+        iconImageView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .subheadline, scale: .large)
+        iconImageView.adjustsImageSizeForAccessibilityContentSizeCategory = true
+        iconImageView.isAccessibilityElement = false
+        iconImageView.setContentHuggingPriority(.required, for: .horizontal)
+        iconImageView.setContentCompressionResistancePriority(.required, for: .horizontal)
+
         labelsStackView.arrangedSubviews.forEach { labelsStackView.removeArrangedSubview($0) }
         labelsStackView.addArrangedSubview(textLabel)
         labelsStackView.addArrangedSubview(detailTextLabel)
@@ -179,6 +198,7 @@ class ToastView: UIControl
 
         stackView.arrangedSubviews.forEach { stackView.removeArrangedSubview($0) }
         stackView.addArrangedSubview(activityIndicatorView)
+        stackView.addArrangedSubview(iconImageView)
         stackView.addArrangedSubview(labelsStackView)
         stackView.translatesAutoresizingMaskIntoConstraints = false
         stackView.isUserInteractionEnabled = false
