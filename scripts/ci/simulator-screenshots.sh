@@ -266,6 +266,8 @@ xcodebuild build \
     CODE_SIGNING_ALLOWED=NO \
     DEVELOPMENT_TEAM=XYZ0123456 \
     ORG_IDENTIFIER=com.SideStore \
+    ARCHS=arm64 \
+    ONLY_ACTIVE_ARCH=YES \
     2>&1 | xcbeautify --renderer github-actions
 
 PRODUCTS_DIR="$BUILD_DIR/Build/Products/Release-iphonesimulator"

@@ -49,6 +49,7 @@ jobs:
         run: scripts/ci/simulator-screenshots.sh
 
       - name: Save cache
+        if: always()
         uses: actions/cache/save@v4
         with:
           path: |
