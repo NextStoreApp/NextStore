@@ -286,6 +286,18 @@ fi
 BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")"
 log "Built $APP_PATH with bundle identifier $BUNDLE_ID"
 
+simulated_entitlements="$(find "$BUILD_DIR/Build/Intermediates.noindex" -path '*/SideStore.build/Entitlements-Simulated.plist' -print 2>/dev/null | head -n 1)"
+if [[ -n "$simulated_entitlements" ]]; then
+    log "Simulated entitlements: $simulated_entitlements"
+    plutil -p "$simulated_entitlements" || true
+else
+    log "No SideStore Entitlements-Simulated.plist found"
+fi
+
+log "Ad-hoc re-signing app with App Group entitlements"
+resign_app "$APP_PATH"
+codesign --verify --deep --strict --verbose=2 "$APP_PATH" 2>&1 || true
+
 UDID="$(select_simulator)"
 if [[ -z "$UDID" ]]; then
     log "No available iPhone simulator found; creating one"
@@ -304,11 +316,8 @@ xcrun simctl bootstatus "$UDID" -b
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 
 log "Installing app"
-if ! xcrun simctl install "$UDID" "$APP_PATH"; then
-    log "Plain installation failed; ad-hoc re-signing and retrying"
-    resign_app "$APP_PATH"
-    xcrun simctl install "$UDID" "$APP_PATH"
-fi
+xcrun simctl install "$UDID" "$APP_PATH"
+xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" groups 2>&1 || true
 
 log "Capturing onboarding screenshots"
 set_appearance light
