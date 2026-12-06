@@ -263,7 +263,10 @@ xcodebuild build \
     -destination 'generic/platform=iOS Simulator' \
     -derivedDataPath "$BUILD_DIR" \
     CODE_SIGNING_REQUIRED=NO \
-    CODE_SIGNING_ALLOWED=NO \
+    CODE_SIGNING_ALLOWED=YES \
+    AD_HOC_CODE_SIGNING_ALLOWED=YES \
+    CODE_SIGN_IDENTITY=- \
+    CODE_SIGN_STYLE=Manual \
     DEVELOPMENT_TEAM=XYZ0123456 \
     ORG_IDENTIFIER=com.SideStore \
     ARCHS=arm64 \
