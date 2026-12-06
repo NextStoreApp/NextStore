@@ -13,6 +13,16 @@ public extension FileManager
     var altstoreSharedDirectory: URL? {
         #if os(tvOS)
         return self.cachesDirectory
+        #elseif targetEnvironment(simulator)
+        let appGroup = Bundle.main.altstoreAppGroup ?? Bundle.baseAltStoreAppGroupID
+        if let sharedDirectoryURL = self.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
+        {
+            return sharedDirectoryURL
+        }
+
+        let fallbackDirectoryURL = self.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("AltStoreShared", isDirectory: true)
+        try? self.createDirectory(at: fallbackDirectoryURL, withIntermediateDirectories: true, attributes: nil)
+        return fallbackDirectoryURL
         #else
         guard let appGroup = Bundle.main.altstoreAppGroup else {
             return nil
