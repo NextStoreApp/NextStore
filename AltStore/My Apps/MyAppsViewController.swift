@@ -791,7 +791,8 @@ private extension MyAppsViewController
     {
         let symbolName = self.isUpdateSectionCollapsed ? "chevron.down" : "chevron.up"
         let configuration = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
-        button.setImage(UIImage(systemName: symbolName, withConfiguration: configuration), for: .normal)
+        let image = UIImage(systemName: symbolName, withConfiguration: configuration)?.withTintColor(.altPrimary, renderingMode: .alwaysOriginal)
+        button.setImage(image, for: .normal)
         button.setTitle(nil, for: .normal)
         button.accessibilityLabel = self.isUpdateSectionCollapsed ? NSLocalizedString("Show More Updates", comment: "") : NSLocalizedString("Show Fewer Updates", comment: "")
     }
@@ -1966,7 +1967,6 @@ extension MyAppsViewController
             
             UIView.performWithoutAnimation {
                 headerView.button.backgroundColor = UIColor.altPrimary.withAlphaComponent(0.15)
-                headerView.button.tintColor = .altPrimary
                 headerView.button.addTarget(self, action: #selector(MyAppsViewController.toggleAppUpdates), for: .primaryActionTriggered)
                 self.updateUpdatesCollapseButton(headerView.button)
                 
