@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Set up automatic app refresh through Shortcuts using Settings > Refreshing Apps > Automatic Refresh.
 
 ### Fixed
+- Make expiry badges easier to read by using deeper status colors.
+- Keep Browse > New & Updated from leaving an empty gap when only one app is shown.
+- Align Browse section headers with the cards below them.
 - Keep filled button labels white regardless of the selected accent.
 - Give the Sources button in Browse more room for its icon and label on iOS, and keep the Sources add button from jumping in size when the screen opens on iOS 26 and later.
 - Open the main tabs as soon as the local database is ready, without the empty launch tab or a separate loading screen.
@@ -28,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use the standard iOS grouped row colors for Settings rows in Dark Mode: rows no longer look muddy gray in the Settings menu, Theme Manager, Change App Icon, and Support the team, and no longer blend into the graphite background on Settings subpages when OLED Mode is off.
 
 ### Changed
+- Move the My Apps add button to the top right.
+- Let My Apps section headers follow the system text size.
+- Use continuous rounded corners and capsule onboarding buttons.
+- Use a chevron for the Updates expand control.
+- Show an icon on error notifications.
+- Give the empty Sources screen an icon and a prominent View Recommended Sources button.
 - Use graphite or OLED black page backgrounds throughout Settings on iOS, including Theme Manager, How it works, and Support the team. The selected accent still colors controls.
 - Make My Apps the first and default tab on iOS.
 - Use consistent system icons for News, Browse, My Apps, and Settings on iOS.

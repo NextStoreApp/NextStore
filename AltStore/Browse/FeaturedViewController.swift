@@ -52,6 +52,17 @@ extension FeaturedViewController
     }
 }
 
+private final class RecentlyUpdatedDataSource: FetchedResultsCollectionViewPrefetchingDataSource<StoreApp, UIImage>
+{
+    var didChangeContentHandler: (() -> Void)?
+
+    override func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>)
+    {
+        super.controllerDidChangeContent(controller)
+        self.didChangeContentHandler?()
+    }
+}
+
 class FeaturedViewController: UICollectionViewController
 {
     private lazy var dataSource = self.makeDataSource()
@@ -68,7 +79,7 @@ class FeaturedViewController: UICollectionViewController
         
         self.title = NSLocalizedString("Browse", comment: "")
         
-        let layout = Self.makeLayout()
+        let layout = self.makeLayout()
         self.collectionView.collectionViewLayout = layout
         
         self.dataSource.proxy = self
@@ -136,13 +147,13 @@ private extension FeaturedViewController
     }
     #endif
 
-    class func makeLayout() -> UICollectionViewCompositionalLayout
+    func makeLayout() -> UICollectionViewCompositionalLayout
     {
         let config = UICollectionViewCompositionalLayoutConfiguration()
         config.interSectionSpacing = 0 // Must be 0 for Section.featuredHeader
         config.contentInsetsReference = .layoutMargins
         
-        let layout = UICollectionViewCompositionalLayout(sectionProvider: { (sectionIndex, layoutEnvironment) -> NSCollectionLayoutSection? in
+        let layout = UICollectionViewCompositionalLayout(sectionProvider: { [weak self] (sectionIndex, layoutEnvironment) -> NSCollectionLayoutSection? in
             let section = Section(rawValue: sectionIndex)
             
             let spacing = 10.0
@@ -155,8 +166,10 @@ private extension FeaturedViewController
                 let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(AppBannerView.standardHeight))
                 let item = NSCollectionLayoutItem(layoutSize: itemSize)
                 
-                let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(AppBannerView.standardHeight * 2 + spacing))
-                let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item, item]) // 2 items per group
+                let itemCount = min(max(self?.recentlyUpdatedDataSource.itemCount ?? 1, 1), 2)
+                let groupHeight = AppBannerView.standardHeight * CGFloat(itemCount) + spacing * CGFloat(itemCount - 1)
+                let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(groupHeight))
+                let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: Array(repeating: item, count: itemCount))
                 group.interItemSpacing = .fixed(spacing)
                 
                 let layoutSection = NSCollectionLayoutSection(group: group)
@@ -243,7 +256,7 @@ private extension FeaturedViewController
         return dataSource
     }
     
-    func makeRecentlyUpdatedDataSource() -> FetchedResultsCollectionViewPrefetchingDataSource<StoreApp, UIImage>
+    func makeRecentlyUpdatedDataSource() -> RecentlyUpdatedDataSource
     {
         let fetchRequest = StoreApp.fetchRequest() as NSFetchRequest<StoreApp>
         fetchRequest.returnsObjectsAsFaults = false
@@ -254,7 +267,7 @@ private extension FeaturedViewController
             NSSortDescriptor(keyPath: \StoreApp.sourceIdentifier, ascending: true),
         ]
         
-        let dataSource = FetchedResultsCollectionViewPrefetchingDataSource<StoreApp, UIImage>(fetchRequest: fetchRequest, managedObjectContext: DatabaseManager.shared.viewContext)
+        let dataSource = RecentlyUpdatedDataSource(fetchRequest: fetchRequest, managedObjectContext: DatabaseManager.shared.viewContext)
         dataSource.cellIdentifierHandler = { _ in ReuseID.recent.rawValue }
         dataSource.liveFetchLimit = 10 // Show 10 most recently updated apps
         dataSource.cellConfigurationHandler = { cell, storeApp, indexPath in
@@ -278,6 +291,9 @@ private extension FeaturedViewController
         }
         dataSource.prefetchHandler = { (storeApp, indexPath) in
             return try await ImagePipeline.shared.image(for: storeApp.iconURL)
+        }
+        dataSource.didChangeContentHandler = { [weak self] in
+            self?.collectionView.collectionViewLayout.invalidateLayout()
         }
         dataSource.prefetchCompletionHandler = { [weak dataSource] (cell, image, indexPath, error) in
             let cell = cell as! AppBannerCollectionViewCell
@@ -627,6 +643,7 @@ extension FeaturedViewController
             
             content.directionalLayoutMargins.leading = .zero
             content.directionalLayoutMargins.trailing = .zero
+            content.axesPreservingSuperviewLayoutMargins = []
             
             headerView.contentConfiguration = content
             return headerView

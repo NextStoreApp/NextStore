@@ -83,20 +83,39 @@ final class SourcesViewController: UICollectionViewController
         
         self.placeholderView = PlaceholderView(frame: .zero)
         self.placeholderView.translatesAutoresizingMaskIntoConstraints = false
+        self.placeholderView.imageView.image = UIImage(systemName: "square.stack.3d.up.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 44, weight: .semibold))
+        self.placeholderView.imageView.tintColor = UIColor.altPrimary.readableAccent(on: .altBackground)
+        self.placeholderView.imageView.isHidden = false
         self.placeholderView.textLabel.text = NSLocalizedString("Add More Sources!", comment: "")
+        self.placeholderView.textLabel.textColor = .label
         self.placeholderView.detailTextLabel.text = NSLocalizedString("Sources determine what apps are available in SideStore. The more sources you add, the better your SideStore experience will be.\n\nDon’t know where to start? Try adding one of our Recommended Sources!", comment: "")
-        self.placeholderView.detailTextLabel.textAlignment = .natural
+        self.placeholderView.detailTextLabel.textColor = .secondaryLabel
+        self.placeholderView.detailTextLabel.textAlignment = .center
         backgroundView.addSubview(self.placeholderView)
         
         let fontDescriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .title3).bolded()
         self.placeholderView.textLabel.font = UIFont(descriptor: fontDescriptor, size: 0.0)
         self.placeholderView.detailTextLabel.font = UIFont.preferredFont(forTextStyle: .body)
-        self.placeholderView.detailTextLabel.textAlignment = .natural
+        self.placeholderView.detailTextLabel.textAlignment = .center
         
-        self.placeholderViewButton = UIButton(type: .system, primaryAction: UIAction(title: NSLocalizedString("View Recommended Sources", comment: "")) { [weak self] _ in
+        let buttonTitle = NSLocalizedString("View Recommended Sources", comment: "")
+        self.placeholderViewButton = UIButton(type: .system, primaryAction: UIAction(title: buttonTitle) { [weak self] _ in
             self?.performSegue(withIdentifier: "addSource", sender: nil)
         })
-        self.placeholderViewButton.titleLabel?.font = UIFont.preferredFont(forTextStyle: .body)
+        var buttonConfiguration = UIButton.Configuration.filled()
+        buttonConfiguration.title = buttonTitle
+        buttonConfiguration.cornerStyle = .capsule
+        buttonConfiguration.baseBackgroundColor = .altPrimary
+        buttonConfiguration.baseForegroundColor = .white
+        buttonConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 22, bottom: 12, trailing: 22)
+        buttonConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            let buttonFontDescriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body).bolded()
+            outgoing.font = UIFont(descriptor: buttonFontDescriptor, size: 0)
+            return outgoing
+        }
+        self.placeholderViewButton.configuration = buttonConfiguration
+        self.placeholderViewButton.setContentHuggingPriority(.required, for: .horizontal)
         self.placeholderView.stackView.spacing = 15
         self.placeholderView.stackView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 15, leading: 15, bottom: 15, trailing: 15)
         self.placeholderView.stackView.isLayoutMarginsRelativeArrangement = true

@@ -370,6 +370,7 @@ private extension AppBannerView
     {
         self.clipsToBounds = true
         self.layer.cornerRadius = 22
+        self.layer.cornerCurve = .continuous
         
         let tintColor = self.originalTintColor ?? self.tintColor
         self.subtitleLabel.textColor = tintColor

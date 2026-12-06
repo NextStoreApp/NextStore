@@ -364,6 +364,7 @@ private extension MyAppsViewController
             cell.layoutMargins.right = self.view.layoutMargins.right
             
             cell.blurView.layer.cornerRadius = 20
+            cell.blurView.layer.cornerCurve = .continuous
             cell.blurView.layer.masksToBounds = true
             cell.applyAccent(.altPrimary)
             
@@ -786,6 +787,16 @@ private extension MyAppsViewController
 
 private extension MyAppsViewController
 {
+    func updateUpdatesCollapseButton(_ button: UIButton)
+    {
+        let symbolName = self.isUpdateSectionCollapsed ? "chevron.down" : "chevron.up"
+        let configuration = UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)
+        let image = UIImage(systemName: symbolName, withConfiguration: configuration)?.withTintColor(.altPrimary, renderingMode: .alwaysOriginal)
+        button.setImage(image, for: .normal)
+        button.setTitle(nil, for: .normal)
+        button.accessibilityLabel = self.isUpdateSectionCollapsed ? NSLocalizedString("Show More Updates", comment: "") : NSLocalizedString("Show Fewer Updates", comment: "")
+    }
+
     @IBAction func toggleAppUpdates(_ sender: UIButton)
     {
         let visibleCells = self.collectionView.visibleCells
@@ -807,14 +818,13 @@ private extension MyAppsViewController
                     
                     self.cachedUpdateSizes.removeAll()
                     
-                    sender.titleLabel?.transform = .identity
                 }
                 else
                 {
                     self.updatesDataSource.liveFetchLimit = 0
                     
-                    sender.titleLabel?.transform = CGAffineTransform.identity.rotated(by: .pi)
                 }
+                self.updateUpdatesCollapseButton(sender)
             })
             
             self.collectionView.collectionViewLayout.invalidateLayout()
@@ -1006,11 +1016,11 @@ private extension MyAppsViewController
     func sideloadApp(at url: URL, completion: @escaping (Result<Void, Error>) -> Void)
     {
         self.pendingImportURL = nil
-        self.navigationItem.leftBarButtonItem?.isIndicatingActivity = true
+        self.navigationItem.rightBarButtonItem?.isIndicatingActivity = true
         
         let group = AppManager.shared.install(.url(url), presentingViewController: self) { [weak self] result in
             Task { @MainActor in
-                self?.navigationItem.leftBarButtonItem?.isIndicatingActivity = false
+                self?.navigationItem.rightBarButtonItem?.isIndicatingActivity = false
                 self?.sideloadingProgressView.observedProgress = nil
                 self?.sideloadingProgressView.setHidden(true, animated: true)
                 
@@ -1957,19 +1967,8 @@ extension MyAppsViewController
             
             UIView.performWithoutAnimation {
                 headerView.button.backgroundColor = UIColor.altPrimary.withAlphaComponent(0.15)
-                headerView.button.setTitle("▾", for: .normal)
-                headerView.button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 28)
-                headerView.button.setTitleColor(.altPrimary, for: .normal)
                 headerView.button.addTarget(self, action: #selector(MyAppsViewController.toggleAppUpdates), for: .primaryActionTriggered)
-                
-                if self.isUpdateSectionCollapsed
-                {
-                    headerView.button.titleLabel?.transform = .identity
-                }
-                else
-                {
-                    headerView.button.titleLabel?.transform = CGAffineTransform.identity.rotated(by: .pi)
-                }
+                self.updateUpdatesCollapseButton(headerView.button)
                 
                 headerView.isHidden = (self.updatesDataSource.fetchedResultsController.fetchedObjects?.count ?? 0 <= maximumCollapsedUpdatesCount)
                 

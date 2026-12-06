@@ -56,6 +56,7 @@ final class AuthenticationViewController: UIViewController
             view.clipsToBounds = true
             #endif
             view.layer.cornerRadius = 16
+            view.layer.cornerCurve = .continuous
         }
 
         self.appleIDTextField.autocapitalizationType = .none
@@ -191,8 +192,7 @@ private extension AuthenticationViewController
                     toastView.show(in: self)
                     toastView.backgroundColor = .white
                     let foreground = UIColor.altPrimary.readableAccent(on: .white)
-                    toastView.textLabel.textColor = foreground
-                    toastView.detailTextLabel.textColor = foreground
+                    toastView.foregroundColor = foreground
                     self.toastView = toastView
                     
                     self.signInButton.isIndicatingActivity = false

@@ -712,7 +712,7 @@
                         </connections>
                     </collectionView>
                     <navigationItem key="navigationItem" title="My Apps" id="zLJ-Cg-ijh">
-                        <barButtonItem key="leftBarButtonItem" systemItem="add" id="4MN-JN-Knh">
+                        <barButtonItem key="rightBarButtonItem" systemItem="add" id="4MN-JN-Knh">
                             <connections>
                                 <action selector="sideloadApp:" destination="hv7-Ar-voT" id="Tjv-oi-2H0"/>
                             </connections>

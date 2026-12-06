@@ -25,9 +25,11 @@ final class NewsCollectionViewCell: UICollectionViewCell
         self.contentView.preservesSuperviewLayoutMargins = true
         
         self.contentBackgroundView.layer.cornerRadius = 30
+        self.contentBackgroundView.layer.cornerCurve = .continuous
         self.contentBackgroundView.clipsToBounds = true
         
         self.imageView.layer.cornerRadius = 30
+        self.imageView.layer.cornerCurve = .continuous
         self.imageView.clipsToBounds = true
     }
 }

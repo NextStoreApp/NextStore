@@ -17,12 +17,14 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
     {
         self.textLabel = UILabel()
         self.textLabel.translatesAutoresizingMaskIntoConstraints = false
-        self.textLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
+        self.textLabel.font = UIFont(descriptor: UIFontDescriptor.preferredFontDescriptor(withTextStyle: .title2).bolded(), size: 0)
+        self.textLabel.adjustsFontForContentSizeCategory = true
         self.textLabel.accessibilityTraits.insert(.header)
         
         self.button = UIButton(type: .system)
         self.button.translatesAutoresizingMaskIntoConstraints = false
-        self.button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        self.button.titleLabel?.font = UIFontMetrics(forTextStyle: .callout).scaledFont(for: .systemFont(ofSize: 16, weight: .medium))
+        self.button.titleLabel?.adjustsFontForContentSizeCategory = true
         
         super.init(frame: frame)
         
@@ -36,6 +38,7 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
                                      self.button.firstBaselineAnchor.constraint(equalTo: self.textLabel.firstBaselineAnchor)])
         
         self.preservesSuperviewLayoutMargins = true
+        self.maximumContentSizeCategory = .extraExtraExtraLarge
     }
     
     required init?(coder: NSCoder) {
