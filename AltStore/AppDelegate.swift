@@ -382,6 +382,10 @@ extension AppDelegate
 {
     private func requestNotificationAuthorization()
     {
+        #if targetEnvironment(simulator)
+        guard UserDefaults.standard.string(forKey: "NextStoreScreenshotRoute") == nil else { return }
+        #endif
+
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in }
     }
 }

@@ -77,6 +77,9 @@ final class TabBarController: UITabBarController
         }
         NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.updateAccent), name: ThemeManager.themeDidChangeNotification, object: nil)
         self.updateAccent()
+        #if targetEnvironment(simulator)
+        self.applyScreenshotRouteIfNeeded()
+        #endif
         #endif
     }
 
@@ -113,6 +116,37 @@ final class TabBarController: UITabBarController
     }
     #endif
     
+    #if targetEnvironment(simulator)
+    private func applyScreenshotRouteIfNeeded()
+    {
+        guard let route = UserDefaults.standard.string(forKey: "NextStoreScreenshotRoute") else { return }
+
+        for case let navigationController as UINavigationController in self.viewControllers ?? []
+        {
+            guard let root = navigationController.viewControllers.first else { continue }
+
+            let matches: Bool
+            switch root
+            {
+            case is MyAppsViewController: matches = route == "myApps"
+            case is NewsViewController: matches = route == "news"
+            case is FeaturedViewController: matches = route == "browse" || route == "sources"
+            case is SettingsViewController: matches = route == "settings"
+            default: continue
+            }
+
+            guard matches else { continue }
+
+            self.selectedViewController = navigationController
+            if route == "sources"
+            {
+                self.presentSources(self)
+            }
+            break
+        }
+    }
+    #endif
+
     override func viewDidAppear(_ animated: Bool)
     {
         super.viewDidAppear(animated)
