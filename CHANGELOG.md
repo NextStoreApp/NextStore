@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Let My Apps section headers follow the system text size.
 - Use continuous rounded corners and capsule onboarding buttons.
 - Use a chevron for the Updates expand control.
+- Show an icon on error notifications.
+- Give the empty Sources screen an icon and a prominent View Recommended Sources button.
 - Use graphite or OLED black page backgrounds throughout Settings on iOS, including Theme Manager, How it works, and Support the team. The selected accent still colors controls.
 - Make My Apps the first and default tab on iOS.
 - Use consistent system icons for News, Browse, My Apps, and Settings on iOS.
