@@ -8,11 +8,6 @@
 
 import SwiftUI
 
-private extension Color {
-    static let settingsRowBackground = Color.white.opacity(0.15)
-    static let settingsDivider = Color.white.opacity(0.15)
-}
-
 private let pipelineStepToggles: [(name: String, step: PipelineStep)] = [
     ("Backup App Data",                         .backupAppData),
     ("Cache App",                               .cacheApp),
@@ -55,51 +50,19 @@ struct OperationsLoggingControlView: View {
     @ObservedObject private var viewModel = OperationsLoggingViewModel()
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                // Standalone Steps
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("STANDALONE STEPS")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(Color.white.opacity(0.6))
-                        .padding(.horizontal, 16)
-                    
-                    VStack(spacing: 0) {
-                        ForEach(Array(standaloneStepToggles.enumerated()), id: \.element.name) { index, entry in
-                            if index > 0 {
-                                divider
-                            }
-                            stepToggle(entry.name, step: entry.step)
-                        }
-                    }
-                    .background(Color.settingsRowBackground)
-                    .cornerRadius(14)
-                }
-                
-                // Pipeline Steps
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("PIPELINE STEPS")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(Color.white.opacity(0.6))
-                        .padding(.horizontal, 16)
-                    
-                    VStack(spacing: 0) {
-                        ForEach(Array(pipelineStepToggles.enumerated()), id: \.element.name) { index, entry in
-                            if index > 0 {
-                                divider
-                            }
-                            stepToggle(entry.name, step: entry.step)
-                        }
-                    }
-                    .background(Color.settingsRowBackground)
-                    .cornerRadius(14)
+        SettingsForm {
+            Section("STANDALONE STEPS") {
+                ForEach(standaloneStepToggles, id: \.name) { entry in
+                    stepToggle(entry.name, step: entry.step)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .padding(.bottom, 32)
+
+            Section("PIPELINE STEPS") {
+                ForEach(pipelineStepToggles, id: \.name) { entry in
+                    stepToggle(entry.name, step: entry.step)
+                }
+            }
         }
-        .appMenuBackground()
         .navigationTitle("Operations Logging")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.large)
@@ -107,32 +70,14 @@ struct OperationsLoggingControlView: View {
     }
 
     private func stepToggle(_ title: String, step: some OperationStep) -> some View {
-        HStack {
-            Text(title)
-                .font(.system(size: 17, weight: .bold))
-                .foregroundColor(.white)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-            Toggle("", isOn: Binding(
-                get: { OperationsLoggingControl.isStepLoggingEnabled(for: step) },
-                set: { value in
-                    OperationsLoggingControl.setStepLoggingEnabled(for: step, value: value)
-                    viewModel.refresh()
-                }
-            ))
-            .labelsHidden()
-            .tint(.green)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .frame(minHeight: 50)
-    }
-    
-    private var divider: some View {
-        Rectangle()
-            .fill(Color.settingsDivider)
-            .frame(height: 0.5)
-            .padding(.horizontal, 16)
+        Toggle(title, isOn: Binding(
+            get: { OperationsLoggingControl.isStepLoggingEnabled(for: step) },
+            set: { value in
+                OperationsLoggingControl.setStepLoggingEnabled(for: step, value: value)
+                viewModel.refresh()
+            }
+        ))
+        .tint(.green)
     }
 }
 

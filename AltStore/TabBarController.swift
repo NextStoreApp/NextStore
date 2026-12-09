@@ -116,7 +116,7 @@ final class TabBarController: UITabBarController
     }
     #endif
     
-    #if targetEnvironment(simulator)
+    #if os(iOS) && targetEnvironment(simulator)
     private func applyScreenshotRouteIfNeeded()
     {
         guard let route = UserDefaults.standard.string(forKey: "NextStoreScreenshotRoute") else { return }
@@ -131,7 +131,7 @@ final class TabBarController: UITabBarController
             case is MyAppsViewController: matches = route == "myApps"
             case is NewsViewController: matches = route == "news"
             case is FeaturedViewController: matches = route == "browse" || route == "sources"
-            case is SettingsViewController: matches = route == "settings"
+            case is SettingsViewController: matches = route == "settings" || route.hasPrefix("settings-")
             default: continue
             }
 
@@ -141,6 +141,10 @@ final class TabBarController: UITabBarController
             if route == "sources"
             {
                 self.presentSources(self)
+            }
+            else if let settings = root as? SettingsViewController
+            {
+                DispatchQueue.main.async { settings.openScreenshotPage(route) }
             }
             break
         }

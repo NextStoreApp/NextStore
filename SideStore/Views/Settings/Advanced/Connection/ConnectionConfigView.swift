@@ -221,18 +221,11 @@ struct ConnectionConfigView: View {
                         .font(.system(size: 20, weight: .medium))
                         .foregroundColor(.white)
                     
-                    SwiftUI.Button(action: {
+                    SwiftUI.Button("OK") {
                         showConfirmDialog = false
-                    }) {
-                        Text("OK")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Color.white.opacity(0.12))
-                            .clipShape(Capsule())
                     }
-                    .buttonStyle(PlainButtonStyle())
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
                 }
                 .padding(24)
                 .frame(width: 320)

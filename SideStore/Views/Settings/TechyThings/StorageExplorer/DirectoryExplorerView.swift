@@ -716,16 +716,12 @@ private struct AdaptiveTappableRow<Content: View>: View {
     @ViewBuilder let content: () -> Content
     
     var body: some View {
-        #if !os(tvOS)
-        content()
-            .contentShape(Rectangle())
-            .onTapGesture(perform: action)
-        #else
         SwiftUI.Button(action: action) {
             content()
                 .contentShape(Rectangle())
         }
-        .buttonStyle(PlainButtonStyle())
+        #if os(tvOS)
+        .buttonStyle(.plain)
         #endif
     }
 }

@@ -10,8 +10,40 @@ extension View {
         modifier(AppAccentFill())
     }
 
-    func appMenuBackground(hidesScrollBackground: Bool = false, lightBackground: UIColor = .settingsBackground) -> some View {
-        modifier(AppMenuBackground(hidesScrollBackground: hidesScrollBackground, lightBackground: lightBackground))
+    func appMenuBackground(hidesScrollBackground: Bool = false, lightBackground: UIColor = .settingsBackground, keepsLightBackground: Bool = false) -> some View {
+        modifier(AppMenuBackground(hidesScrollBackground: hidesScrollBackground, lightBackground: lightBackground, keepsLightBackground: keepsLightBackground))
+    }
+}
+
+struct SettingsForm<Content: View>: View {
+    private let lightBackground: UIColor
+    private let content: Content
+
+    init(lightBackground: UIColor = .settingsBackground, @ViewBuilder content: () -> Content) {
+        self.lightBackground = lightBackground
+        self.content = content()
+    }
+
+    var body: some View {
+        Form { content }
+            #if os(iOS)
+            .environment(\.colorScheme, .dark)
+            .appMenuBackground(hidesScrollBackground: true, lightBackground: lightBackground, keepsLightBackground: true)
+            #endif
+    }
+}
+
+struct SettingsOptionLabel: View {
+    let title: Text
+    var detail: Text?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            title
+            if let detail {
+                detail.font(.footnote).foregroundStyle(.secondary)
+            }
+        }
     }
 }
 
@@ -45,6 +77,7 @@ private struct AppAccentFill: ViewModifier {
 private struct AppMenuBackground: ViewModifier {
     let hidesScrollBackground: Bool
     let lightBackground: UIColor
+    let keepsLightBackground: Bool
     #if os(iOS)
     @ObservedObject private var theme = ThemeManager.shared
     @Environment(\.colorScheme) private var colorScheme
@@ -61,9 +94,10 @@ private struct AppMenuBackground: ViewModifier {
     }
     #endif
 
-    init(hidesScrollBackground: Bool, lightBackground: UIColor) {
+    init(hidesScrollBackground: Bool, lightBackground: UIColor, keepsLightBackground: Bool) {
         self.hidesScrollBackground = hidesScrollBackground
         self.lightBackground = lightBackground
+        self.keepsLightBackground = keepsLightBackground
     }
 
     @ViewBuilder
@@ -71,9 +105,10 @@ private struct AppMenuBackground: ViewModifier {
         #if os(iOS)
         if hidesScrollBackground {
             if #available(iOS 16.0, *) {
+                let usesCustomBackground = colorScheme == .dark || keepsLightBackground
                 content
-                    .scrollContentBackground(colorScheme == .dark ? .hidden : .automatic)
-                    .background((colorScheme == .dark ? background : Color.clear).ignoresSafeArea())
+                    .scrollContentBackground(usesCustomBackground ? .hidden : .automatic)
+                    .background((usesCustomBackground ? background : .clear).ignoresSafeArea())
             } else {
                 content
             }

@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use the standard iOS grouped row colors for Settings rows in Dark Mode: rows no longer look muddy gray in the Settings menu, Theme Manager, Change App Icon, and Support the team, and no longer blend into the graphite background on Settings subpages when OLED Mode is off.
 
 ### Changed
+- Use native grouped forms, switches, pickers, and action rows in iOS Settings subpages, including App Options, Theme Manager, Connection & Servers, Backup & Restore, Pairing File Management, and Diagnostics.
 - Use native grouped rows, separators, and disclosure indicators in the main Settings menu on iOS.
 - Move the My Apps add button to the top right.
 - Let My Apps section headers follow the system text size.

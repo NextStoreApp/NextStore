@@ -1,128 +1,55 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-private extension Color {
-    static let settingsRowBackground = Color.white.opacity(0.15)
-    static let settingsDivider = Color.white.opacity(0.15)
-}
-
 struct BackupAndRestoreView: View {
     @State private var showingImportFilePicker = false
     @State private var importedData: Data? = nil
     @State private var showingImportPasswordAlert = false
     @State private var importFilePassword = ""
-    
+
     @State private var importedAccount: ImportedAccount? = nil
     @State private var showingApplePasswordAlert = false
     @State private var applePasswordInput = ""
-    
+
     @State private var alertTitle = ""
     @State private var alertMessage = ""
     @State private var showingMessageAlert = false
     @State private var exportFileURL: URL? = nil
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                // Section 1: Account, Certificate, & Pairing Data
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("ACCOUNT, CERTIFICATE, & PAIRING DATA")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(Color.white.opacity(0.6))
-                        .padding(.horizontal, 16)
-                    
-                    VStack(spacing: 0) {
-                        SwiftUI.Button(action: {
-                            showingImportFilePicker = true
-                        }) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "square.and.arrow.down")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundColor(.white)
-                                Text("Import Account")
-                                    .font(.system(size: 17, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-                        
-                        divider
-                        
-                        SwiftUI.Button(action: {
-                            presentExportAlert()
-                        }) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "square.and.arrow.up")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundColor(.white)
-                                Text("Export Account")
-                                    .font(.system(size: 17, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-                    }
-                    .background(Color.settingsRowBackground)
-                    .cornerRadius(14)
+        SettingsForm {
+            // Section 1: Account, Certificate, & Pairing Data
+            Section("ACCOUNT, CERTIFICATE, & PAIRING DATA") {
+                SwiftUI.Button(action: {
+                    showingImportFilePicker = true
+                }) {
+                    Label("Import Account", systemImage: "square.and.arrow.down")
                 }
-                
-                #if DEBUG
-                // Section 2: Sources Data
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("SOURCES DATA")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(Color.white.opacity(0.6))
-                        .padding(.horizontal, 16)
-                    
-                    VStack(spacing: 0) {
-                        SwiftUI.Button(action: {
-                            print("[BackupAndRestoreView] Import Sources tapped")
-                        }) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "square.and.arrow.down")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundColor(.white)
-                                Text("Import Sources")
-                                    .font(.system(size: 17, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-                        
-                        divider
-                        
-                        SwiftUI.Button(action: {
-                            print("[BackupAndRestoreView] Export Sources tapped")
-                        }) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "square.and.arrow.up")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundColor(.white)
-                                Text("Export Sources")
-                                    .font(.system(size: 17, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-                    }
-                    .background(Color.settingsRowBackground)
-                    .cornerRadius(14)
+
+                SwiftUI.Button(action: {
+                    presentExportAlert()
+                }) {
+                    Label("Export Account", systemImage: "square.and.arrow.up")
                 }
-                #endif
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .padding(.bottom, 32)
+
+            #if DEBUG
+            // Section 2: Sources Data
+            Section("SOURCES DATA") {
+                SwiftUI.Button(action: {
+                    print("[BackupAndRestoreView] Import Sources tapped")
+                }) {
+                    Label("Import Sources", systemImage: "square.and.arrow.down")
+                }
+
+                SwiftUI.Button(action: {
+                    print("[BackupAndRestoreView] Export Sources tapped")
+                }) {
+                    Label("Export Sources", systemImage: "square.and.arrow.up")
+                }
+            }
+            #endif
         }
-        .appMenuBackground()
         .navigationTitle("Backup & Restore")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.large)
@@ -178,13 +105,6 @@ struct BackupAndRestoreView: View {
             }
         }
     }
-    
-    private var divider: some View {
-        Rectangle()
-            .fill(Color.settingsDivider)
-            .frame(height: 0.5)
-            .padding(.horizontal, 16)
-    }
 
     private func presentExportAlert() {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
@@ -193,28 +113,28 @@ struct BackupAndRestoreView: View {
         while let presented = top.presentedViewController {
             top = presented
         }
-        
+
         let alert = UIAlertController(title: NSLocalizedString("Export Account", comment: ""), message: nil, preferredStyle: .alert)
         let alertVC = ExportAccountAlertViewController()
         alert.setValue(alertVC, forKey: "contentViewController")
-        
+
         let exportAction = UIAlertAction(title: NSLocalizedString("Export", comment: ""), style: .default) { _ in
             let filePassword = alertVC.passwordTextField.text ?? ""
             let includeApplePassword = alertVC.isIncludePasswordChecked
-            
+
             guard !filePassword.isEmpty else {
                 showAlert(title: "Export Error", message: "File password cannot be empty.")
                 return
             }
-            
+
             do {
                 let encryptedData = try ImportExport.exportAccount(password: filePassword, includeApplePassword: includeApplePassword)
                 guard AuthManager.shared.currentAppleID != nil else { return }
-                
+
                 let tempDir = FileManager.default.temporaryDirectory
                 let fileURL = tempDir.appendingPathComponent(AppConstants.accountConfigurationFileName)
                 try encryptedData.write(to: fileURL)
-                
+
                 DispatchQueue.main.async {
                     self.exportFileURL = fileURL
                 }
@@ -222,22 +142,22 @@ struct BackupAndRestoreView: View {
                 showAlert(title: "Export Error", message: error.localizedDescription)
             }
         }
-        
+
         let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel)
-        
+
         alert.addAction(exportAction)
         alert.addAction(cancelAction)
-        
+
         top.present(alert, animated: true)
     }
-    
+
     private func performImportDecrypt() {
         guard let data = importedData, !importFilePassword.isEmpty else { return }
         Task { @MainActor in
             do {
                 let account = try await ImportExport.importAccount(data, filePassword: importFilePassword)
                 self.importedAccount = account
-                
+
                 if let pass = account.password, !pass.isEmpty {
                     showAlert(title: "Account Imported", message: "Account \(account.email) imported successfully!")
                 } else {
@@ -249,7 +169,7 @@ struct BackupAndRestoreView: View {
             }
         }
     }
-    
+
     private func performAppleSignIn() {
         guard let account = importedAccount, !applePasswordInput.isEmpty else { return }
         AuthManager.shared.password = applePasswordInput
@@ -267,19 +187,19 @@ struct BackupAndRestoreView: View {
 struct DocumentPickerView: UIViewControllerRepresentable {
     let contentTypes: [UTType]
     let onPick: (URL?) -> Void
-    
+
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: contentTypes, asCopy: false)
         picker.delegate = context.coordinator
         return picker
     }
-    
+
     func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
-    
+
     func makeCoordinator() -> Coordinator {
         Coordinator(onPick: onPick)
     }
-    
+
     class Coordinator: NSObject, UIDocumentPickerDelegate {
         let onPick: (URL?) -> Void
         init(onPick: @escaping (URL?) -> Void) {
@@ -297,7 +217,7 @@ struct DocumentPickerView: UIViewControllerRepresentable {
 struct DocumentPickerView: UIViewControllerRepresentable {
     let contentTypes: [UTType]
     let onPick: (URL?) -> Void
-    
+
     func makeUIViewController(context: Context) -> UIViewController {
         let vc = UIViewController()
         DispatchQueue.main.async {
@@ -311,7 +231,7 @@ struct DocumentPickerView: UIViewControllerRepresentable {
         }
         return vc
     }
-    
+
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 #endif

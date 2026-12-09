@@ -10,7 +10,6 @@ import UniformTypeIdentifiers
 
 private extension Color {
     static let settingsRowBackground = Color.white.opacity(0.15)
-    static let settingsDivider = Color.white.opacity(0.15)
 }
 
 @MainActor
@@ -24,20 +23,20 @@ class AnisetteDataViewModel: ObservableObject {
     @Published var customSerialNumber: String = ""
     @Published var customRoutingInfo: String = ""
     @Published var customXcodeVersion: String = ""
-    
+
     @Published var isOfflineMode: Bool = false
     @Published var isLoading: Bool = false
-    
+
     @Published var viewMode: Int = 0 // 0 = Interactive, 1 = Raw JSON
     @Published var rawEditableJSON: String = ""
     @Published var serverReturnedHeadersJSON: String = "{}"
-    
+
     init() {
         Task {
             await loadData()
         }
     }
-    
+
     func loadData() async {
         isOfflineMode = AnisetteConfigManager.shared.isOfflineMode
         let config = await AnisetteConfigManager.shared.loadConfig()
@@ -50,16 +49,16 @@ class AnisetteDataViewModel: ObservableObject {
         customSerialNumber = config.customSerialNumber ?? ""
         customRoutingInfo = config.customRoutingInfo ?? ""
         customXcodeVersion = config.customXcodeVersion ?? ""
-        
+
         updateRawEditableJSON()
-        
+
         let serverHeaders = await AnisetteConfigManager.shared.loadServerHeaders()
         if let data = try? JSONSerialization.data(withJSONObject: serverHeaders, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
            let str = String(data: data, encoding: .utf8) {
             serverReturnedHeadersJSON = str
         }
     }
-    
+
     func updateRawEditableJSON() {
         var dict: [String: String] = [
             "clientInfo": clientInfo,
@@ -72,13 +71,13 @@ class AnisetteDataViewModel: ObservableObject {
         if !customSerialNumber.isEmpty { dict["customSerialNumber"] = customSerialNumber }
         if !customRoutingInfo.isEmpty { dict["customRoutingInfo"] = customRoutingInfo }
         if !customXcodeVersion.isEmpty { dict["customXcodeVersion"] = customXcodeVersion }
-        
+
         if let data = try? JSONSerialization.data(withJSONObject: dict, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
            let str = String(data: data, encoding: .utf8) {
             rawEditableJSON = str
         }
     }
-    
+
     func save() async {
         AnisetteConfigManager.shared.isOfflineMode = isOfflineMode
         let config = AnisetteConfig(
@@ -96,16 +95,16 @@ class AnisetteDataViewModel: ObservableObject {
         updateRawEditableJSON()
         showToast(text: "Saved configuration successfully.")
     }
-    
+
     func saveRawJSON() async {
         guard let data = rawEditableJSON.data(using: .utf8) else {
             showToast(text: "Encoding Failed", detailText: "Unable to encode JSON as UTF-8.")
             return
         }
-        
+
         do {
             let config = try Foundation.JSONDecoder().decode(AnisetteConfig.self, from: data)
-            
+
             clientInfo = config.clientInfo
             userAgent = config.userAgent
             customDeviceID = config.customDeviceID ?? ""
@@ -115,14 +114,14 @@ class AnisetteDataViewModel: ObservableObject {
             customSerialNumber = config.customSerialNumber ?? ""
             customRoutingInfo = config.customRoutingInfo ?? ""
             customXcodeVersion = config.customXcodeVersion ?? ""
-            
+
             await AnisetteConfigManager.shared.saveConfig(config)
             showToast(text: "JSON configuration saved successfully!")
         } catch {
             showToast(text: "Invalid JSON Structure", error: error)
         }
     }
-    
+
     func reset() async {
         let config = await AnisetteConfigManager.shared.resetToDefaults()
         clientInfo = config.clientInfo
@@ -138,11 +137,11 @@ class AnisetteDataViewModel: ObservableObject {
         await save()
         showToast(text: "Reset to default configuration.")
     }
-    
+
     func importJSON(url: URL) async {
         isLoading = true
         defer { isLoading = false }
-        
+
         do {
             let gotAccess = url.startAccessingSecurityScopedResource()
             defer {
@@ -150,7 +149,7 @@ class AnisetteDataViewModel: ObservableObject {
                     url.stopAccessingSecurityScopedResource()
                 }
             }
-            
+
             let config = try await AnisetteConfigManager.shared.importFromFile(url: url)
             clientInfo = config.clientInfo
             userAgent = config.userAgent
@@ -167,7 +166,7 @@ class AnisetteDataViewModel: ObservableObject {
             showToast(text: "Import Failed", error: error)
         }
     }
-    
+
     func exportJSON() async -> URL? {
         guard let data = await AnisetteConfigManager.shared.exportConfigData() else { return nil }
         let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("anisette-config.json")
@@ -179,47 +178,47 @@ class AnisetteDataViewModel: ObservableObject {
             return nil
         }
     }
-    
+
     func fetchFreshFromServer() async {
         isLoading = true
         defer { isLoading = false }
-        
+
         do {
             let activeServer = UserDefaults.standard.menuAnisetteURL
             guard !activeServer.isEmpty, let url = URL(string: activeServer) else {
                 throw NSError(domain: "AnisetteDataViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "No active anisette server URL configured."])
             }
-            
+
             let clientInfoURL = url.appendingPathComponent("v3").appendingPathComponent("client_info")
             var request = URLRequest(url: clientInfoURL)
             request.timeoutInterval = 10
-            
+
             let (data, _) = try await URLSession.shared.data(for: request)
             guard let json = try JSONSerialization.jsonObject(with: data) as? [String: String] else {
                 throw NSError(domain: "AnisetteDataViewModel", code: -2, userInfo: [NSLocalizedDescriptionKey: "Server response is not a valid JSON."])
             }
-            
+
             await AnisetteConfigManager.shared.saveServerHeaders(json)
-            
+
             let serverHeaders = await AnisetteConfigManager.shared.loadServerHeaders()
             if let data = try? JSONSerialization.data(withJSONObject: serverHeaders, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
                let str = String(data: data, encoding: .utf8) {
                 serverReturnedHeadersJSON = str
             }
-            
+
             showToast(text: "Fetched server config!", detailText: url.host)
         } catch {
             showToast(text: "Fetch Failed", error: error)
         }
     }
-    
+
     func loadServerHeadersIntoOverrides() async {
         let serverHeaders = await AnisetteConfigManager.shared.loadServerHeaders()
         guard !serverHeaders.isEmpty else {
             showToast(text: "No fetched headers found", detailText: "Fetch from server first.")
             return
         }
-        
+
         func getValue(forKeys keys: [String]) -> String? {
             for key in keys {
                 if let val = serverHeaders[key] {
@@ -228,7 +227,7 @@ class AnisetteDataViewModel: ObservableObject {
             }
             return nil
         }
-        
+
         if let val = getValue(forKeys: ["client_info", "clientInfo", "X-Mme-Client-Info"]) {
             clientInfo = val
         }
@@ -256,11 +255,11 @@ class AnisetteDataViewModel: ObservableObject {
         if let val = getValue(forKeys: ["custom_xcode_version", "customXcodeVersion", "X-Xcode-Version", "xcodeVersion"]) {
             customXcodeVersion = val
         }
-        
+
         await save()
         showToast(text: "Loaded fetched data into overrides!")
     }
-    
+
     func showToast(text: String, detailText: String? = nil, error: Error? = nil) {
         let toast: ToastView
         if let error = error {
@@ -268,7 +267,7 @@ class AnisetteDataViewModel: ObservableObject {
         } else {
             toast = ToastView(text: text, detailText: detailText)
         }
-        
+
         let keyWindow = UIApplication.shared.alt_keyWindow
         if let rootVC = keyWindow?.rootViewController {
             let presentingVC = rootVC.presentedViewController ?? rootVC
@@ -284,394 +283,264 @@ struct AnisetteDataView: View {
     @State private var showingServerHeaders = false
     @State private var isCopiedServer = false
     @State private var exportURL: URL? = nil
-    
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                Picker("View Mode", selection: $viewModel.viewMode) {
-                    Text("Interactive").tag(0)
-                    Text("Raw JSON").tag(1)
+        SettingsForm {
+            Picker("View Mode", selection: $viewModel.viewMode) {
+                Text("Interactive").tag(0)
+                Text("Raw JSON").tag(1)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+
+            if viewModel.viewMode == 0 {
+                // SECTION 1: PRIMARY CLIENT HEADERS
+                Section("PRIMARY CLIENT HEADERS") {
+                    headerFieldRow(
+                        title: "Client Info",
+                        headerKey: "X-Mme-Client-Info",
+                        text: $viewModel.clientInfo,
+                        placeholder: AppConstants.Anisette.defaultClientInfo,
+                        isMultiline: true
+                    )
+
+                    headerFieldRow(
+                        title: "User Agent",
+                        headerKey: "User-Agent",
+                        text: $viewModel.userAgent,
+                        placeholder: AppConstants.Anisette.defaultUserAgent,
+                        isMultiline: true
+                    )
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                
-                if viewModel.viewMode == 0 {
-                    // SECTION 1: PRIMARY CLIENT HEADERS
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("PRIMARY CLIENT HEADERS")
-                        
-                        VStack(spacing: 0) {
-                            headerFieldRow(
-                                title: "Client Info",
-                                headerKey: "X-Mme-Client-Info",
-                                text: $viewModel.clientInfo,
-                                placeholder: AppConstants.Anisette.defaultClientInfo,
-                                isMultiline: true
-                            )
-                            
-                            divider
-                            
-                            headerFieldRow(
-                                title: "User Agent",
-                                headerKey: "User-Agent",
-                                text: $viewModel.userAgent,
-                                placeholder: AppConstants.Anisette.defaultUserAgent,
-                                isMultiline: true
-                            )
-                        }
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
+
+                // SECTION 2: DEVICE & IDENTITY
+                Section("DEVICE & IDENTITY") {
+                    headerFieldRow(
+                        title: "Device Identifier",
+                        headerKey: "X-Mme-Device-Id",
+                        text: $viewModel.customDeviceID,
+                        placeholder: "System Generated Device UUID"
+                    )
+
+                    headerFieldRow(
+                        title: "Local User ID",
+                        headerKey: "X-Apple-I-MD-LU",
+                        text: $viewModel.customLocalUserID,
+                        placeholder: "0"
+                    )
+
+                    headerFieldRow(
+                        title: "Serial Number",
+                        headerKey: "X-Apple-I-SRL-NO",
+                        text: $viewModel.customSerialNumber,
+                        placeholder: AppConstants.Anisette.defaultDeviceSerialNumber
+                    )
+
+                    headerFieldRow(
+                        title: "Routing Info",
+                        headerKey: "X-Apple-I-MD-RINFO",
+                        text: $viewModel.customRoutingInfo,
+                        placeholder: "17106176"
+                    )
+                }
+
+                // SECTION 3: ENVIRONMENT & LOCALIZATION
+                Section("ENVIRONMENT & LOCALIZATION") {
+                    headerFieldRow(
+                        title: "Locale",
+                        headerKey: "X-Apple-Locale",
+                        text: $viewModel.customLocale,
+                        placeholder: "en_US"
+                    )
+
+                    headerFieldRow(
+                        title: "Time Zone",
+                        headerKey: "X-Apple-I-TimeZone",
+                        text: $viewModel.customTimeZone,
+                        placeholder: "e.g. UTC, EDT",
+                        autocapitalization: .allCharacters
+                    )
+
+                    headerFieldRow(
+                        title: "Xcode Version",
+                        headerKey: "X-Xcode-Version",
+                        text: $viewModel.customXcodeVersion,
+                        placeholder: "26.0 (26A242)"
+                    )
+                }
+
+                // SECTION 4: DYNAMIC TOKENS (INFORMATIONAL)
+                Section("DYNAMIC CRYPTOGRAPHIC TOKENS") {
+                    infoTokenRow(
+                        title: "One-Time Password (OTP)",
+                        headerKey: "X-Apple-I-MD",
+                        subtitle: "Signed HMAC token dynamically calculated by ADI engine per request"
+                    )
+
+                    infoTokenRow(
+                        title: "Machine ID",
+                        headerKey: "X-Apple-I-MD-M",
+                        subtitle: "Hardware identifier computed from adi.pb and device identity"
+                    )
+
+                    infoTokenRow(
+                        title: "Client Time",
+                        headerKey: "X-Apple-I-Client-Time",
+                        subtitle: "ISO8601 UTC timestamp locked to OTP generation time"
+                    )
+                }
+
+                // SAVE OVERRIDES BUTTON
+                SwiftUI.Button {
+                    Task {
+                        await viewModel.save()
                     }
-                    
-                    // SECTION 2: DEVICE & IDENTITY
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("DEVICE & IDENTITY")
-                        
-                        VStack(spacing: 0) {
-                            headerFieldRow(
-                                title: "Device Identifier",
-                                headerKey: "X-Mme-Device-Id",
-                                text: $viewModel.customDeviceID,
-                                placeholder: "System Generated Device UUID"
-                            )
-                            
-                            divider
-                            
-                            headerFieldRow(
-                                title: "Local User ID",
-                                headerKey: "X-Apple-I-MD-LU",
-                                text: $viewModel.customLocalUserID,
-                                placeholder: "0"
-                            )
-                            
-                            divider
-                            
-                            headerFieldRow(
-                                title: "Serial Number",
-                                headerKey: "X-Apple-I-SRL-NO",
-                                text: $viewModel.customSerialNumber,
-                                placeholder: AppConstants.Anisette.defaultDeviceSerialNumber
-                            )
-                            
-                            divider
-                            
-                            headerFieldRow(
-                                title: "Routing Info",
-                                headerKey: "X-Apple-I-MD-RINFO",
-                                text: $viewModel.customRoutingInfo,
-                                placeholder: "17106176"
-                            )
-                        }
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
-                    }
-                    
-                    // SECTION 3: ENVIRONMENT & LOCALIZATION
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("ENVIRONMENT & LOCALIZATION")
-                        
-                        VStack(spacing: 0) {
-                            headerFieldRow(
-                                title: "Locale",
-                                headerKey: "X-Apple-Locale",
-                                text: $viewModel.customLocale,
-                                placeholder: "en_US"
-                            )
-                            
-                            divider
-                            
-                            headerFieldRow(
-                                title: "Time Zone",
-                                headerKey: "X-Apple-I-TimeZone",
-                                text: $viewModel.customTimeZone,
-                                placeholder: "e.g. UTC, EDT",
-                                autocapitalization: .allCharacters
-                            )
-                            
-                            divider
-                            
-                            headerFieldRow(
-                                title: "Xcode Version",
-                                headerKey: "X-Xcode-Version",
-                                text: $viewModel.customXcodeVersion,
-                                placeholder: "26.0 (26A242)"
-                            )
-                        }
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
-                    }
-                    
-                    // SECTION 4: DYNAMIC TOKENS (INFORMATIONAL)
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("DYNAMIC CRYPTOGRAPHIC TOKENS")
-                        
-                        VStack(spacing: 0) {
-                            infoTokenRow(
-                                title: "One-Time Password (OTP)",
-                                headerKey: "X-Apple-I-MD",
-                                subtitle: "Signed HMAC token dynamically calculated by ADI engine per request"
-                            )
-                            
-                            divider
-                            
-                            infoTokenRow(
-                                title: "Machine ID",
-                                headerKey: "X-Apple-I-MD-M",
-                                subtitle: "Hardware identifier computed from adi.pb and device identity"
-                            )
-                            
-                            divider
-                            
-                            infoTokenRow(
-                                title: "Client Time",
-                                headerKey: "X-Apple-I-Client-Time",
-                                subtitle: "ISO8601 UTC timestamp locked to OTP generation time"
-                            )
-                        }
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
-                    }
-                    
-                    // SAVE OVERRIDES BUTTON
+                } label: {
+                    Label("Save Overrides", systemImage: "checkmark.circle.fill")
+                }
+                .disabled(viewModel.clientInfo.isEmpty || viewModel.userAgent.isEmpty)
+            } else {
+                // RAW JSON VIEW
+                Section("RAW CONFIGURATION JSON") {
+                    TextEditor(text: $viewModel.rawEditableJSON)
+                        .font(.system(size: 12, design: .monospaced))
+                        .foregroundColor(.primary)
+                        .frame(minHeight: 320)
+                        .padding(8)
+                        .background(Color.white.opacity(0.06))
+                        .cornerRadius(10)
+
                     SwiftUI.Button {
                         Task {
-                            await viewModel.save()
+                            await viewModel.saveRawJSON()
                         }
                     } label: {
-                        HStack {
-                            Spacer()
-                            Label("Save Overrides", systemImage: "checkmark.circle.fill")
-                                .font(.system(size: 17, weight: .bold))
-                            Spacer()
-                        }
-                        .frame(height: 50)
-                        .appAccentFill()
-                        .cornerRadius(14)
+                        Label("Save Raw JSON", systemImage: "square.and.arrow.down.fill")
                     }
-                    .disabled(viewModel.clientInfo.isEmpty || viewModel.userAgent.isEmpty)
-                } else {
-                    // RAW JSON VIEW
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("RAW CONFIGURATION JSON")
-                        
-                        VStack(spacing: 12) {
-                            TextEditor(text: $viewModel.rawEditableJSON)
-                                .font(.system(size: 12, design: .monospaced))
-                                .foregroundColor(.primary)
-                                .frame(minHeight: 320)
-                                .padding(8)
-                                .background(Color.white.opacity(0.06))
-                                .cornerRadius(10)
-                            
-                            SwiftUI.Button {
-                                Task {
-                                    await viewModel.saveRawJSON()
-                                }
-                            } label: {
-                                HStack {
-                                    Spacer()
-                                    Label("Save Raw JSON", systemImage: "square.and.arrow.down.fill")
-                                        .font(.system(size: 16, weight: .bold))
-                                    Spacer()
-                                }
-                                .frame(height: 48)
-                                .appAccentFill()
-                                .cornerRadius(12)
-                            }
-                            .disabled(viewModel.rawEditableJSON.isEmpty)
-                        }
-                        .padding(16)
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
-                    }
-                }
-                
-                // SECTION: REMOTE SERVER SYNC (ONLY IN REMOTE MODE)
-                if !UserDefaults.standard.useOnDeviceAnisette {
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("REMOTE SERVER SYNC")
-                        
-                        VStack(spacing: 0) {
-                            DisclosureGroup(isExpanded: $showingServerHeaders) {
-                                VStack(alignment: .leading, spacing: 10) {
-                                    HStack {
-                                        Text("Server: \(URL(string: UserDefaults.standard.menuAnisetteURL)?.host ?? "Active Server")")
-                                            .font(.caption)
-                                            .foregroundColor(Color.white.opacity(0.6))
-                                        Spacer()
-                                        SwiftUI.Button {
-                                            #if !os(tvOS)
-                                            UIPasteboard.general.string = viewModel.serverReturnedHeadersJSON
-                                            #endif
-                                            withAnimation { isCopiedServer = true }
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                                                withAnimation { isCopiedServer = false }
-                                            }
-                                        } label: {
-                                            HStack(spacing: 4) {
-                                                Image(systemName: isCopiedServer ? "checkmark" : "doc.on.doc")
-                                                Text(isCopiedServer ? "Copied" : "Copy")
-                                            }
-                                            .font(.footnote.weight(.semibold))
-                                            .foregroundColor(isCopiedServer ? .green : .accentColor)
-                                        }
-                                    }
-                                    
-                                    ScrollView(.horizontal, showsIndicators: true) {
-                                        Text(viewModel.serverReturnedHeadersJSON)
-                                            .font(.system(size: 11, design: .monospaced))
-                                            .foregroundColor(.white)
-                                            .padding(10)
-                                            .background(Color.black.opacity(0.3))
-                                            .cornerRadius(8)
-                                    }
-                                    
-                                    SwiftUI.Button {
-                                        Task {
-                                            await viewModel.loadServerHeadersIntoOverrides()
-                                        }
-                                    } label: {
-                                        HStack {
-                                            Spacer()
-                                            Label("Save as Overrides", systemImage: "square.and.arrow.down.on.square")
-                                                .font(.system(size: 15, weight: .bold))
-                                                .foregroundColor(.white)
-                                            Spacer()
-                                        }
-                                        .frame(height: 44)
-                                        .background(Color.white.opacity(0.12))
-                                        .cornerRadius(10)
-                                    }
-                                    .disabled(viewModel.serverReturnedHeadersJSON == "{}" || viewModel.serverReturnedHeadersJSON.isEmpty)
-                                }
-                                .padding(.top, 8)
-                            } label: {
-                                HStack {
-                                    Label("Remote Server Sync", systemImage: "network")
-                                        .font(.system(size: 16, weight: .bold))
-                                        .foregroundColor(.white)
-                                    Spacer()
-                                    SwiftUI.Button {
-                                        Task {
-                                            await viewModel.fetchFreshFromServer()
-                                            withAnimation { showingServerHeaders = true }
-                                        }
-                                    } label: {
-                                        HStack(spacing: 4) {
-                                            Image(systemName: "arrow.clockwise")
-                                            Text("Fetch")
-                                        }
-                                        .font(.footnote.weight(.semibold))
-                                        .foregroundColor(.accentColor)
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 5)
-                                        .background(Color.white.opacity(0.1))
-                                        .cornerRadius(8)
-                                    }
-                                    .buttonStyle(.borderless)
-                                }
-                            }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                        }
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
-                    }
-                }
-                
-                // SECTION: ACTIONS
-                VStack(alignment: .leading, spacing: 8) {
-                    sectionHeader("ACTIONS")
-                    
-                    VStack(spacing: 0) {
-                        SwiftUI.Button {
-                            #if !os(tvOS)
-                            showingFileImporter = true
-                            #else
-                            if let topVC = UIApplication.shared.topViewController() {
-                                TVWebFileTransferManager.shared.startImport(
-                                    acceptedExtensions: ["json"],
-                                    title: "Import Anisette Client Config JSON",
-                                    presentingVC: topVC
-                                ) { fileURL in
-                                    guard let fileURL = fileURL else { return }
-                                    Task {
-                                        await viewModel.importJSON(url: fileURL)
-                                    }
-                                }
-                            }
-                            #endif
-                        } label: {
-                            HStack {
-                                Label("Import Config JSON", systemImage: "square.and.arrow.down")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(Color.white.opacity(0.4))
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-                        
-                        divider
-                        
-                        SwiftUI.Button {
-                            Task {
-                                if let url = await viewModel.exportJSON() {
-                                    exportURL = url
-                                }
-                            }
-                        } label: {
-                            HStack {
-                                Label("Export Config JSON", systemImage: "square.and.arrow.up")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(Color.white.opacity(0.4))
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-                        
-                        divider
-                        
-                        SwiftUI.Button(role: .destructive) {
-                            showingResetAlert = true
-                        } label: {
-                            HStack {
-                                Label("Reset to Defaults", systemImage: "arrow.circlepath")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.red)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-                        .alert("Reset to Defaults?", isPresented: $showingResetAlert) {
-                            SwiftUI.Button("Reset", role: .destructive) {
-                                Task {
-                                    await viewModel.reset()
-                                }
-                            }
-                            SwiftUI.Button("Cancel", role: .cancel) {}
-                        } message: {
-                            Text("This will restore the client headers to the default recommended values.")
-                        }
-                    }
-                    .background(Color.settingsRowBackground)
-                    .cornerRadius(14)
+                    .disabled(viewModel.rawEditableJSON.isEmpty)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .padding(.bottom, 32)
+
+            // SECTION: REMOTE SERVER SYNC (ONLY IN REMOTE MODE)
+            if !UserDefaults.standard.useOnDeviceAnisette {
+                Section("REMOTE SERVER SYNC") {
+                    DisclosureGroup(isExpanded: $showingServerHeaders) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Text("Server: \(URL(string: UserDefaults.standard.menuAnisetteURL)?.host ?? "Active Server")")
+                                    .font(.caption)
+                                    .foregroundColor(Color.white.opacity(0.6))
+                                Spacer()
+                                SwiftUI.Button {
+                                    #if !os(tvOS)
+                                    UIPasteboard.general.string = viewModel.serverReturnedHeadersJSON
+                                    #endif
+                                    withAnimation { isCopiedServer = true }
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                        withAnimation { isCopiedServer = false }
+                                    }
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: isCopiedServer ? "checkmark" : "doc.on.doc")
+                                        Text(isCopiedServer ? "Copied" : "Copy")
+                                    }
+                                }
+                                .buttonStyle(.borderless)
+                            }
+
+                            ScrollView(.horizontal, showsIndicators: true) {
+                                Text(viewModel.serverReturnedHeadersJSON)
+                                    .font(.system(size: 11, design: .monospaced))
+                                    .foregroundColor(.white)
+                                    .padding(10)
+                                    .background(Color.black.opacity(0.3))
+                                    .cornerRadius(8)
+                            }
+
+                            SwiftUI.Button {
+                                Task {
+                                    await viewModel.loadServerHeadersIntoOverrides()
+                                }
+                            } label: {
+                                Label("Save as Overrides", systemImage: "square.and.arrow.down.on.square")
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(viewModel.serverReturnedHeadersJSON == "{}" || viewModel.serverReturnedHeadersJSON.isEmpty)
+                        }
+                        .padding(.top, 8)
+                    } label: {
+                        HStack {
+                            Label("Remote Server Sync", systemImage: "network")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                            Spacer()
+                            SwiftUI.Button {
+                                Task {
+                                    await viewModel.fetchFreshFromServer()
+                                    withAnimation { showingServerHeaders = true }
+                                }
+                            } label: {
+                                Label("Fetch", systemImage: "arrow.clockwise")
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
+            }
+
+            // SECTION: ACTIONS
+            Section("ACTIONS") {
+                SwiftUI.Button {
+                    #if !os(tvOS)
+                    showingFileImporter = true
+                    #else
+                    if let topVC = UIApplication.shared.topViewController() {
+                        TVWebFileTransferManager.shared.startImport(
+                            acceptedExtensions: ["json"],
+                            title: "Import Anisette Client Config JSON",
+                            presentingVC: topVC
+                        ) { fileURL in
+                            guard let fileURL = fileURL else { return }
+                            Task {
+                                await viewModel.importJSON(url: fileURL)
+                            }
+                        }
+                    }
+                    #endif
+                } label: {
+                    Label("Import Config JSON", systemImage: "square.and.arrow.down")
+                }
+
+                SwiftUI.Button {
+                    Task {
+                        if let url = await viewModel.exportJSON() {
+                            exportURL = url
+                        }
+                    }
+                } label: {
+                    Label("Export Config JSON", systemImage: "square.and.arrow.up")
+                }
+
+                SwiftUI.Button(role: .destructive) {
+                    showingResetAlert = true
+                } label: {
+                    Label("Reset to Defaults", systemImage: "arrow.circlepath")
+                }
+                .alert("Reset to Defaults?", isPresented: $showingResetAlert) {
+                    SwiftUI.Button("Reset", role: .destructive) {
+                        Task {
+                            await viewModel.reset()
+                        }
+                    }
+                    SwiftUI.Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("This will restore the client headers to the default recommended values.")
+                }
+            }
         }
-        .appMenuBackground()
         .navigationTitle("Client Config")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -713,14 +582,7 @@ struct AnisetteDataView: View {
             }
         }
     }
-    
-    private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundColor(Color.white.opacity(0.6))
-            .padding(.horizontal, 16)
-    }
-    
+
     private func headerFieldRow(
         title: String,
         headerKey: String,
@@ -739,7 +601,7 @@ struct AnisetteDataView: View {
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundColor(Color.white.opacity(0.45))
             }
-            
+
             if isMultiline {
                 #if !os(tvOS)
                 TextEditor(text: text)
@@ -771,7 +633,7 @@ struct AnisetteDataView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
     }
-    
+
     private func infoTokenRow(title: String, headerKey: String, subtitle: String) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 3) {
@@ -792,11 +654,5 @@ struct AnisetteDataView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
     }
-    
-    private var divider: some View {
-        Rectangle()
-            .fill(Color.settingsDivider)
-            .frame(height: 0.5)
-            .padding(.horizontal, 16)
-    }
+
 }

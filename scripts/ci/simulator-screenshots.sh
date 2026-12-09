@@ -332,7 +332,7 @@ log "Capturing main screen screenshots"
 first_main_launch=true
 for appearance in light dark; do
     set_appearance "$appearance"
-    for route in myApps news browse sources settings; do
+    for route in myApps news browse sources settings settings-app-options settings-theme settings-anisette settings-backup settings-pairing; do
         wait_time=8
         if [[ "$first_main_launch" == true ]]; then
             wait_time=25

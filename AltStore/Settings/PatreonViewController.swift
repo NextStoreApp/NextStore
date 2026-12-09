@@ -128,8 +128,17 @@ final class AboutPatreonHeaderView: UICollectionReusableView
         
         for button in [self.supportButton, self.twitterButton, self.instagramButton].compactMap({$0})
         {
+            #if os(iOS)
+            var configuration = UIButton.Configuration.tinted()
+            configuration.title = button.title(for: .normal)
+            configuration.baseForegroundColor = .white
+            configuration.buttonSize = .large
+            button.backgroundColor = nil
+            button.configuration = configuration
+            #else
             button.clipsToBounds = true
             button.layer.cornerRadius = 16
+            #endif
         }
     }
     
@@ -139,4 +148,3 @@ final class AboutPatreonHeaderView: UICollectionReusableView
         self.textView.textContainerInset = UIEdgeInsets(top: self.layoutMargins.left, left: self.layoutMargins.left, bottom: self.layoutMargins.right, right: self.layoutMargins.right)
     }
 }
-
