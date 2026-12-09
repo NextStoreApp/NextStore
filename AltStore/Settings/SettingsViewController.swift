@@ -231,6 +231,14 @@ final class SettingsViewController: UITableViewController
         if #available(iOS 17.0, *), let navigationController = self.navigationController {
             theme.applySettingsInterfaceLevel(to: navigationController)
         }
+        if #available(iOS 17.0, *) {
+            self.tableView.registerForTraitChanges([UITraitUserInterfaceStyle.self, OLEDModeTrait.self]) { (tableView: UITableView, _) in
+                let rowColor = ThemeManager.shared.settingsSolidRowColor.resolvedColor(with: tableView.traitCollection)
+                for cell in tableView.visibleCells {
+                    cell.backgroundColor = rowColor
+                }
+            }
+        }
         #endif
         let nib = UINib(nibName: "SettingsHeaderFooterView", bundle: nil)
         self.prototypeHeaderFooterView = nib.instantiate(withOwner: nil, options: nil)[0] as? SettingsHeaderFooterView
@@ -976,7 +984,9 @@ extension SettingsViewController
     #if os(iOS)
     override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath)
     {
-        cell.backgroundColor = ThemeManager.shared.settingsSolidRowColor
+        // The Settings rows stay dark even in Light Mode; use matching system accessories and highlights.
+        cell.overrideUserInterfaceStyle = .dark
+        cell.backgroundColor = ThemeManager.shared.settingsSolidRowColor.resolvedColor(with: tableView.traitCollection)
     }
 
     override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath?
