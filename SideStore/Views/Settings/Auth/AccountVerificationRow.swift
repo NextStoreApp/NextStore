@@ -10,7 +10,13 @@
 import Foundation
 import SideSign
 
-final class AccountVerificationRow: InsetGroupTableViewCell {
+#if os(tvOS)
+typealias AccountVerificationCell = InsetGroupTableViewCell
+#else
+typealias AccountVerificationCell = UITableViewCell
+#endif
+
+final class AccountVerificationRow: AccountVerificationCell {
     static let reuseIdentifier = "AccountVerificationRow"
     static let preferredHeight: CGFloat = 60.0
     
@@ -36,12 +42,10 @@ final class AccountVerificationRow: InsetGroupTableViewCell {
     }
     
     private func setupViews() {
-        self.style = .bottom
-        self.backgroundColor = .clear
-        self.contentView.backgroundColor = .clear
-        self.backgroundConfiguration = .clear()
         self.tintColor = UIColor.white.withAlphaComponent(0.6)
+        #if os(tvOS)
         self.layoutMargins = UIEdgeInsets(top: 8, left: 30, bottom: 8, right: 30)
+        #endif
         
         self.titleLabel.translatesAutoresizingMaskIntoConstraints = false
         self.titleLabel.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
@@ -79,9 +83,18 @@ final class AccountVerificationRow: InsetGroupTableViewCell {
         
         self.contentView.addSubview(mainStack)
         
+        #if os(tvOS)
+        let leading = self.contentView.leadingAnchor
+        let trailing = self.contentView.trailingAnchor
+        let inset: CGFloat = 30
+        #else
+        let leading = self.contentView.layoutMarginsGuide.leadingAnchor
+        let trailing = self.contentView.layoutMarginsGuide.trailingAnchor
+        let inset: CGFloat = 0
+        #endif
         NSLayoutConstraint.activate([
-            mainStack.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 30),
-            mainStack.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -30),
+            mainStack.leadingAnchor.constraint(equalTo: leading, constant: inset),
+            mainStack.trailingAnchor.constraint(equalTo: trailing, constant: -inset),
             mainStack.topAnchor.constraint(equalTo: self.contentView.topAnchor, constant: 8),
             mainStack.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor, constant: -8),
             
@@ -98,19 +111,21 @@ final class AccountVerificationRow: InsetGroupTableViewCell {
         ])
     }
     
-    override func prepareForReuse() {
-        super.prepareForReuse()
-        self.style = .bottom
-        self.backgroundColor = .clear
-        self.contentView.backgroundColor = .clear
-        self.backgroundConfiguration = .clear()
+    private func setRowSelectable(_ selectable: Bool) {
+        #if os(tvOS)
+        self.isSelectable = selectable
+        #else
+        self.selectionStyle = selectable ? .default : .none
+        #endif
     }
     
     func configure(with status: Status) {
+        #if os(tvOS)
         self.style = .bottom
         self.backgroundColor = .clear
         self.contentView.backgroundColor = .clear
         self.backgroundConfiguration = .clear()
+        #endif
         switch status {
         case .completed:
             self.titleLabel.text = nil
@@ -119,7 +134,7 @@ final class AccountVerificationRow: InsetGroupTableViewCell {
             self.iconImageView.isHidden = true
             self.spinner.stopAnimating()
             self.accessoryType = .none
-            self.isSelectable = false
+            self.setRowSelectable(false)
             
         case .checking:
             self.titleLabel.text = NSLocalizedString("Account Verification", comment: "")
@@ -130,7 +145,7 @@ final class AccountVerificationRow: InsetGroupTableViewCell {
             self.iconImageView.isHidden = true
             self.spinner.startAnimating()
             self.accessoryType = .none
-            self.isSelectable = false
+            self.setRowSelectable(false)
             
         case .actionRequired(let certMissing, let deviceUnregistered):
             self.titleLabel.text = NSLocalizedString("Action Required", comment: "")
@@ -153,7 +168,7 @@ final class AccountVerificationRow: InsetGroupTableViewCell {
             self.iconImageView.isHidden = false
             self.spinner.stopAnimating()
             self.accessoryType = .none
-            self.isSelectable = true
+            self.setRowSelectable(true)
         }
     }
 }
