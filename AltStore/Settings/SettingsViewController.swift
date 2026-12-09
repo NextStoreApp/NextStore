@@ -464,11 +464,13 @@ private extension SettingsViewController
     
     private func updateAccountCardRowStyles()
     {
+        #if os(tvOS)
         guard self.isViewLoaded else { return }
         let typeIndexPath = IndexPath(row: 2, section: Section.account.rawValue)
         if let typeCell = self.tableView.cellForRow(at: typeIndexPath) as? InsetGroupTableViewCell {
             typeCell.style = (self.accountStatus == .completed) ? .bottom : .middle
         }
+        #endif
     }
     
     private func resolvePendingAccountActions()
@@ -909,26 +911,6 @@ extension SettingsViewController
         return super.tableView(tableView, heightForRowAt: indexPath)
     }
 
-    override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath)
-    {
-        #if os(iOS)
-        if let insetCell = cell as? InsetGroupTableViewCell {
-            insetCell.fillColor = .legacySettingsMenuRowBackground
-            insetCell.highlightedFillColor = .legacySettingsMenuHighlightedRowBackground
-        }
-        #endif
-        if Section.allCases[indexPath.section] == .account {
-            if indexPath.row == 2, let insetCell = cell as? InsetGroupTableViewCell {
-                insetCell.style = (self.accountStatus == .completed) ? .bottom : .middle
-            } else if indexPath.row == 3, let actionCell = cell as? AccountVerificationRow {
-                actionCell.style = .bottom
-                actionCell.backgroundColor = .clear
-                actionCell.contentView.backgroundColor = .clear
-                actionCell.backgroundConfiguration = .clear()
-            }
-        }
-    }
-
     override func tableView(_ tableView: UITableView, indentationLevelForRowAt indexPath: IndexPath) -> Int
     {
         if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
@@ -957,12 +939,12 @@ extension SettingsViewController
             let cell = tableView.dequeueReusableCell(withIdentifier: AccountVerificationRow.reuseIdentifier) as? AccountVerificationRow
                 ?? AccountVerificationRow()
             cell.configure(with: self.accountStatus)
-            cell.style = .bottom
             return cell
         }
         
         let cell = super.tableView(tableView, cellForRowAt: indexPath)
         
+        #if os(tvOS)
         if Section.allCases[indexPath.section] == .account {
             if indexPath.row == 2 {
                 if let insetCell = cell as? InsetGroupTableViewCell {
@@ -986,10 +968,23 @@ extension SettingsViewController
                 cell.style = .middle
             }
         }
-        
+        #endif
         
         return cell
     }
+
+    #if os(iOS)
+    override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath)
+    {
+        cell.backgroundColor = ThemeManager.shared.settingsSolidRowColor
+    }
+
+    override func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath?
+    {
+        guard let cell = tableView.cellForRow(at: indexPath), cell.selectionStyle != .none else { return nil }
+        return indexPath
+    }
+    #endif
     
     override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView?
     {

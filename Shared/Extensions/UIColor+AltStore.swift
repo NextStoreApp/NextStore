@@ -46,7 +46,6 @@ public extension UIColor
     #if os(iOS)
     static let legacySettingsMenuBackground = neutralBackground(light: neutralDarkBackground(oledMode: false, traits: UITraitCollection(userInterfaceStyle: .dark)))
     static let legacySettingsMenuRowBackground = neutralRowBackground(.secondarySystemGroupedBackground, light: neutralDarkRowBackground(.secondarySystemGroupedBackground, oledMode: false))
-    static let legacySettingsMenuHighlightedRowBackground = neutralRowBackground(.tertiarySystemGroupedBackground, light: neutralDarkRowBackground(.tertiarySystemGroupedBackground, oledMode: false))
     #endif
 
     static func neutralDarkBackground(oledMode: Bool, traits: UITraitCollection) -> UIColor {
