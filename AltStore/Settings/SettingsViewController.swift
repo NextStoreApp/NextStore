@@ -1060,6 +1060,35 @@ extension SettingsViewController
 
 extension SettingsViewController
 {
+    #if os(iOS) && targetEnvironment(simulator)
+    func openScreenshotPage(_ route: String)
+    {
+        let section: Section
+        let row: Int
+        switch route
+        {
+        case "settings-app-options":
+            section = .techyThings
+            row = TechyThingsRow.appOptions.rawValue
+        case "settings-theme":
+            section = .customization
+            row = CustomizationRow.themeManager.rawValue
+        case "settings-anisette":
+            section = .connectionAndServers
+            row = ConnectionAndServersRow.anisette.rawValue
+        case "settings-backup":
+            section = .dataAndStorage
+            row = DataAndStorageRow.backupAndRestore.rawValue
+        case "settings-pairing":
+            section = .signingAndProvisioning
+            row = SigningAndProvisioningRow.pairingFileManagement.rawValue
+        default: return
+        }
+        self.loadViewIfNeeded()
+        self.tableView(self.tableView, didSelectRowAt: IndexPath(row: row, section: section.rawValue))
+    }
+    #endif
+
     private func showAnisetteServers()
     {
         let anisetteServersView = AnisetteServersView(

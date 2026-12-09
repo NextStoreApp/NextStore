@@ -18,94 +18,40 @@ struct AnisetteSettingsView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("ANISETTE")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(Color.white.opacity(0.6))
-                    .padding(.horizontal, 16)
-
-                VStack(spacing: 0) {
-                    toggleRow(
-                        title: "On-Device Anisette",
-                        subtitle: "Apple currently rejects on-device anisette (error -80046). Keep this off unless a fix is announced.",
-                        isOn: Binding(
-                            get: { useOnDeviceAnisette },
-                            set: { newValue in
-                                useOnDeviceAnisette = newValue
-                                showAnisetteRestartConfirmation = true
-                            }
-                        )
+        SettingsForm {
+            Section("ANISETTE") {
+                Toggle(isOn: Binding(
+                    get: { useOnDeviceAnisette },
+                    set: { newValue in
+                        useOnDeviceAnisette = newValue
+                        showAnisetteRestartConfirmation = true
+                    }
+                )) {
+                    SettingsOptionLabel(
+                        title: Text("On-Device Anisette"),
+                        detail: Text("Apple currently rejects on-device anisette (error -80046). Keep this off unless a fix is announced.")
                     )
+                }
+                .tint(.green)
 
-                    divider
+                if !UserDefaults.standard.useOnDeviceAnisette {
+                    SwiftUI.Button("Anisette Servers", action: showServers)
+                }
 
-                    if !UserDefaults.standard.useOnDeviceAnisette {
-                        SwiftUI.Button(action: showServers) {
-                            HStack {
-                                Text("Anisette Servers")
-                                    .font(.system(size: 17, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(Color.white.opacity(0.4))
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                NavigationLink("Anisette Client Configuration", destination: AnisetteDataView())
 
-                        divider
-                    }
-
-                    NavigationLink(destination: AnisetteDataView()) {
-                        HStack {
-                            Text("Anisette Client Configuration")
-                                .font(.system(size: 17, weight: .bold))
-                                .foregroundColor(.white)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(Color.white.opacity(0.4))
-                        }
-                        .padding(.horizontal, 16)
-                        .frame(height: 50)
-                    }
-
-                    divider
-
-                    SwiftUI.Button(role: .destructive) {
-                        presentResetAdiDialog()
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Reset adi.pb")
-                                    .font(.system(size: 17, weight: .bold))
-                                    .foregroundColor(.red)
-                                Text("Clear local Anisette provisioning data from Keychain")
-                                    .font(.system(size: 12, weight: .regular))
-                                    .foregroundColor(Color.white.opacity(0.6))
-                            }
-                            Spacer()
-                            Image(systemName: "trash")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(.red)
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .frame(minHeight: 50)
+                SwiftUI.Button(role: .destructive, action: presentResetAdiDialog) {
+                    Label {
+                        SettingsOptionLabel(
+                            title: Text("Reset adi.pb"),
+                            detail: Text("Clear local Anisette provisioning data from Keychain")
+                        )
+                    } icon: {
+                        Image(systemName: "trash")
                     }
                 }
-                .background(Color.white.opacity(0.15))
-                .cornerRadius(14)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .padding(.bottom, 32)
         }
-        .appMenuBackground()
         .navigationTitle("Anisette")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.large)
@@ -124,37 +70,6 @@ struct AnisetteSettingsView: View {
         } message: {
             Text("Changing Anisette config will invalidate your current provisioned Anisette data and you will be signed out.\n\nThis action will require a restart, do you want to proceed?")
         }
-    }
-
-    private func toggleRow(title: String, subtitle: String? = nil, isOn: Binding<Bool>) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundColor(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let subtitle = subtitle {
-                    Text(subtitle)
-                        .font(.system(size: 12, weight: .regular))
-                        .foregroundColor(Color.white.opacity(0.6))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer()
-            Toggle("", isOn: isOn)
-                .labelsHidden()
-                .tint(.green)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .frame(minHeight: 50)
-    }
-
-    private var divider: some View {
-        Rectangle()
-            .fill(Color.white.opacity(0.15))
-            .frame(height: 0.5)
-            .padding(.horizontal, 16)
     }
 
     private func presentResetAdiDialog() {

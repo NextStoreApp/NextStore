@@ -263,20 +263,14 @@ private struct StorageLocationRowView: View {
     }
     
     var body: some View {
-        #if !os(tvOS)
-        rowContent
-            .onTapGesture {
-                verboseLog("[StorageLocationRowView] Tapped container location: \(location.name) (\(location.url.path))")
-                onSelectFolder?(location.url)
-            }
-        #else
         SwiftUI.Button {
             verboseLog("[StorageLocationRowView] Tapped container location: \(location.name) (\(location.url.path))")
             onSelectFolder?(location.url)
         } label: {
             rowContent
         }
-        .buttonStyle(PlainButtonStyle())
+        #if os(tvOS)
+        .buttonStyle(.plain)
         #endif
     }
 }

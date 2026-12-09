@@ -12,7 +12,6 @@ import SideSign
 
 private extension Color {
     static let settingsRowBackground = Color.white.opacity(0.15)
-    static let settingsDivider = Color.white.opacity(0.15)
 }
 
 @MainActor
@@ -178,276 +177,178 @@ struct SideSignConfigurationView: View {
     @State private var exportURL: URL? = nil
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                Picker("View Mode", selection: $viewModel.viewMode) {
-                    Text("Interactive").tag(0)
-                    Text("Raw JSON").tag(1)
+        SettingsForm {
+            Picker("View Mode", selection: $viewModel.viewMode) {
+                Text("Interactive").tag(0)
+                Text("Raw JSON").tag(1)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+
+            if viewModel.viewMode == 0 {
+                // SECTION 1: GRANDSLAM AUTH (gsa.apple.com)
+                Section("GRANDSLAM AUTH (GSA)") {
+                    headerFieldRow(
+                        title: "Service",
+                        headerKey: "svct",
+                        text: $viewModel.grandSlamService,
+                        placeholder: Constants.GrandSlam.service
+                    )
+
+                    headerFieldRow(
+                        title: "Header Version",
+                        headerKey: "Header: Version",
+                        text: $viewModel.grandSlamHeaderVersion,
+                        placeholder: Constants.GrandSlam.headerVersion
+                    )
+
+                    headerFieldRow(
+                        title: "Auth App",
+                        headerKey: "X-Apple-App-Info",
+                        text: $viewModel.grandSlamAuthApp,
+                        placeholder: Constants.GrandSlam.authApp
+                    )
+
+                    headerFieldRow(
+                        title: "User Agent",
+                        headerKey: "User-Agent",
+                        text: $viewModel.grandSlamUserAgent,
+                        placeholder: Constants.GrandSlam.userAgent,
+                        isMultiline: true
+                    )
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
 
-                if viewModel.viewMode == 0 {
-                    // SECTION 1: GRANDSLAM AUTH (gsa.apple.com)
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("GRANDSLAM AUTH (GSA)")
+                // SECTION 2: APPLE AUTH (idmsa.apple.com)
+                Section("APPLE AUTH (IDMSA)") {
+                    headerFieldRow(
+                        title: "App ID Key",
+                        headerKey: "appIdKey",
+                        text: $viewModel.appleAuthAppIDKey,
+                        placeholder: Constants.AppleAuth.appIDKey,
+                        isMultiline: true
+                    )
 
-                        VStack(spacing: 0) {
-                            headerFieldRow(
-                                title: "Service",
-                                headerKey: "svct",
-                                text: $viewModel.grandSlamService,
-                                placeholder: Constants.GrandSlam.service
-                            )
+                    headerFieldRow(
+                        title: "User Agent",
+                        headerKey: "User-Agent",
+                        text: $viewModel.appleAuthUserAgent,
+                        placeholder: Constants.AppleAuth.userAgent,
+                        isMultiline: true
+                    )
+                }
 
-                            divider
+                // SECTION 3: DEVELOPER SERVICES (developerservices2.apple.com)
+                Section("DEVELOPER SERVICES") {
+                    headerFieldRow(
+                        title: "Client ID",
+                        headerKey: "clientId",
+                        text: $viewModel.developerServicesClientID,
+                        placeholder: Constants.DeveloperServices.clientID
+                    )
 
-                            headerFieldRow(
-                                title: "Header Version",
-                                headerKey: "Header: Version",
-                                text: $viewModel.grandSlamHeaderVersion,
-                                placeholder: Constants.GrandSlam.headerVersion
-                            )
+                    headerFieldRow(
+                        title: "Protocol Version",
+                        headerKey: "protocolVersion",
+                        text: $viewModel.developerServicesProtocolVersion,
+                        placeholder: Constants.DeveloperServices.protocolVersion
+                    )
 
-                            divider
+                    headerFieldRow(
+                        title: "Services Version",
+                        headerKey: "servicesProtocolVersion",
+                        text: $viewModel.developerServicesServicesProtocolVersion,
+                        placeholder: Constants.DeveloperServices.servicesProtocolVersion
+                    )
 
-                            headerFieldRow(
-                                title: "Auth App",
-                                headerKey: "X-Apple-App-Info",
-                                text: $viewModel.grandSlamAuthApp,
-                                placeholder: Constants.GrandSlam.authApp
-                            )
+                    headerFieldRow(
+                        title: "User Agent",
+                        headerKey: "User-Agent",
+                        text: $viewModel.developerServicesUserAgent,
+                        placeholder: Constants.DeveloperServices.userAgent
+                    )
+                }
 
-                            divider
-
-                            headerFieldRow(
-                                title: "User Agent",
-                                headerKey: "User-Agent",
-                                text: $viewModel.grandSlamUserAgent,
-                                placeholder: Constants.GrandSlam.userAgent,
-                                isMultiline: true
-                            )
-                        }
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
+                // SAVE OVERRIDES BUTTON
+                SwiftUI.Button {
+                    Task {
+                        await viewModel.save()
                     }
+                } label: {
+                    Label("Save Overrides", systemImage: "checkmark.circle.fill")
+                }
+            } else {
+                // RAW JSON VIEW
+                Section("RAW CONFIGURATION JSON") {
+                    TextEditor(text: $viewModel.rawEditableJSON)
+                        .font(.system(size: 12, design: .monospaced))
+                        .foregroundColor(.primary)
+                        .frame(minHeight: 320)
+                        .padding(8)
+                        .background(Color.white.opacity(0.06))
+                        .cornerRadius(10)
 
-                    // SECTION 2: APPLE AUTH (idmsa.apple.com)
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("APPLE AUTH (IDMSA)")
-
-                        VStack(spacing: 0) {
-                            headerFieldRow(
-                                title: "App ID Key",
-                                headerKey: "appIdKey",
-                                text: $viewModel.appleAuthAppIDKey,
-                                placeholder: Constants.AppleAuth.appIDKey,
-                                isMultiline: true
-                            )
-
-                            divider
-
-                            headerFieldRow(
-                                title: "User Agent",
-                                headerKey: "User-Agent",
-                                text: $viewModel.appleAuthUserAgent,
-                                placeholder: Constants.AppleAuth.userAgent,
-                                isMultiline: true
-                            )
-                        }
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
-                    }
-
-                    // SECTION 3: DEVELOPER SERVICES (developerservices2.apple.com)
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("DEVELOPER SERVICES")
-
-                        VStack(spacing: 0) {
-                            headerFieldRow(
-                                title: "Client ID",
-                                headerKey: "clientId",
-                                text: $viewModel.developerServicesClientID,
-                                placeholder: Constants.DeveloperServices.clientID
-                            )
-
-                            divider
-
-                            headerFieldRow(
-                                title: "Protocol Version",
-                                headerKey: "protocolVersion",
-                                text: $viewModel.developerServicesProtocolVersion,
-                                placeholder: Constants.DeveloperServices.protocolVersion
-                            )
-
-                            divider
-
-                            headerFieldRow(
-                                title: "Services Version",
-                                headerKey: "servicesProtocolVersion",
-                                text: $viewModel.developerServicesServicesProtocolVersion,
-                                placeholder: Constants.DeveloperServices.servicesProtocolVersion
-                            )
-
-                            divider
-
-                            headerFieldRow(
-                                title: "User Agent",
-                                headerKey: "User-Agent",
-                                text: $viewModel.developerServicesUserAgent,
-                                placeholder: Constants.DeveloperServices.userAgent
-                            )
-                        }
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
-                    }
-
-                    // SAVE OVERRIDES BUTTON
                     SwiftUI.Button {
                         Task {
-                            await viewModel.save()
+                            await viewModel.saveRawJSON()
                         }
                     } label: {
-                        HStack {
-                            Spacer()
-                            Label("Save Overrides", systemImage: "checkmark.circle.fill")
-                                .font(.system(size: 17, weight: .bold))
-                            Spacer()
-                        }
-                        .frame(height: 50)
-                        .appAccentFill()
-                        .cornerRadius(14)
+                        Label("Save Raw JSON", systemImage: "square.and.arrow.down.fill")
                     }
-                } else {
-                    // RAW JSON VIEW
-                    VStack(alignment: .leading, spacing: 8) {
-                        sectionHeader("RAW CONFIGURATION JSON")
-
-                        VStack(spacing: 12) {
-                            TextEditor(text: $viewModel.rawEditableJSON)
-                                .font(.system(size: 12, design: .monospaced))
-                                .foregroundColor(.primary)
-                                .frame(minHeight: 320)
-                                .padding(8)
-                                .background(Color.white.opacity(0.06))
-                                .cornerRadius(10)
-
-                            SwiftUI.Button {
-                                Task {
-                                    await viewModel.saveRawJSON()
-                                }
-                            } label: {
-                                HStack {
-                                    Spacer()
-                                    Label("Save Raw JSON", systemImage: "square.and.arrow.down.fill")
-                                        .font(.system(size: 16, weight: .bold))
-                                    Spacer()
-                                }
-                                .frame(height: 48)
-                                .appAccentFill()
-                                .cornerRadius(12)
-                            }
-                            .disabled(viewModel.rawEditableJSON.isEmpty)
-                        }
-                        .padding(16)
-                        .background(Color.settingsRowBackground)
-                        .cornerRadius(14)
-                    }
-                }
-
-                // SECTION: ACTIONS
-                VStack(alignment: .leading, spacing: 8) {
-                    sectionHeader("ACTIONS")
-
-                    VStack(spacing: 0) {
-                        SwiftUI.Button {
-                            #if !os(tvOS)
-                            showingFileImporter = true
-                            #else
-                            if let topVC = UIApplication.shared.topViewController() {
-                                TVWebFileTransferManager.shared.startImport(
-                                    acceptedExtensions: ["json"],
-                                    title: "Import SideSign Config JSON",
-                                    presentingVC: topVC
-                                ) { fileURL in
-                                    guard let fileURL = fileURL else { return }
-                                    Task {
-                                        await viewModel.importJSON(url: fileURL)
-                                    }
-                                }
-                            }
-                            #endif
-                        } label: {
-                            HStack {
-                                Label("Import Config JSON", systemImage: "square.and.arrow.down")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(Color.white.opacity(0.4))
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-
-                        divider
-
-                        SwiftUI.Button {
-                            Task {
-                                if let url = await viewModel.exportJSON() {
-                                    exportURL = url
-                                }
-                            }
-                        } label: {
-                            HStack {
-                                Label("Export Config JSON", systemImage: "square.and.arrow.up")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.white)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(Color.white.opacity(0.4))
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-
-                        divider
-
-                        SwiftUI.Button(role: .destructive) {
-                            showingResetAlert = true
-                        } label: {
-                            HStack {
-                                Label("Reset to Defaults", systemImage: "arrow.circlepath")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.red)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 16)
-                            .frame(height: 50)
-                        }
-                        .alert("Reset to Defaults?", isPresented: $showingResetAlert) {
-                            SwiftUI.Button("Reset", role: .destructive) {
-                                Task {
-                                    await viewModel.reset()
-                                }
-                            }
-                            SwiftUI.Button("Cancel", role: .cancel) {}
-                        } message: {
-                            Text("This will restore the SideSign headers to their default recommended values.")
-                        }
-                    }
-                    .background(Color.settingsRowBackground)
-                    .cornerRadius(14)
+                    .disabled(viewModel.rawEditableJSON.isEmpty)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .padding(.bottom, 32)
+
+            // SECTION: ACTIONS
+            Section("ACTIONS") {
+                SwiftUI.Button {
+                    #if !os(tvOS)
+                    showingFileImporter = true
+                    #else
+                    if let topVC = UIApplication.shared.topViewController() {
+                        TVWebFileTransferManager.shared.startImport(
+                            acceptedExtensions: ["json"],
+                            title: "Import SideSign Config JSON",
+                            presentingVC: topVC
+                        ) { fileURL in
+                            guard let fileURL = fileURL else { return }
+                            Task {
+                                await viewModel.importJSON(url: fileURL)
+                            }
+                        }
+                    }
+                    #endif
+                } label: {
+                    Label("Import Config JSON", systemImage: "square.and.arrow.down")
+                }
+
+                SwiftUI.Button {
+                    Task {
+                        if let url = await viewModel.exportJSON() {
+                            exportURL = url
+                        }
+                    }
+                } label: {
+                    Label("Export Config JSON", systemImage: "square.and.arrow.up")
+                }
+
+                SwiftUI.Button(role: .destructive) {
+                    showingResetAlert = true
+                } label: {
+                    Label("Reset to Defaults", systemImage: "arrow.circlepath")
+                }
+                .alert("Reset to Defaults?", isPresented: $showingResetAlert) {
+                    SwiftUI.Button("Reset", role: .destructive) {
+                        Task {
+                            await viewModel.reset()
+                        }
+                    }
+                    SwiftUI.Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("This will restore the SideSign headers to their default recommended values.")
+                }
+            }
         }
-        .appMenuBackground()
         .navigationTitle("SideSign Config")
         #if !os(tvOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -488,13 +389,6 @@ struct SideSignConfigurationView: View {
                 ActivityViewController(activityItems: [url])
             }
         }
-    }
-
-    private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundColor(Color.white.opacity(0.6))
-            .padding(.horizontal, 16)
     }
 
     private func headerFieldRow(
@@ -547,10 +441,4 @@ struct SideSignConfigurationView: View {
         .padding(.vertical, 8)
     }
 
-    private var divider: some View {
-        Rectangle()
-            .fill(Color.settingsDivider)
-            .frame(height: 0.5)
-            .padding(.horizontal, 16)
-    }
 }
