@@ -4,4 +4,12 @@ public enum EndpointRecoveryPolicy {
     public static func shouldForceRefresh(portChanged: Bool, errorIsEndpointRelated: Bool) -> Bool {
         portChanged || errorIsEndpointRelated
     }
+
+    public static func shouldRefreshAfterStart(wasUnconfigured: Bool, isRemotePairing: Bool, usesLocalVPN: Bool) -> Bool {
+        wasUnconfigured && isRemotePairing && usesLocalVPN
+    }
+
+    public static func shouldRetryVPNFailure(isReadinessCheck: Bool, usesLocalVPN: Bool, hasPortOverride: Bool) -> Bool {
+        isReadinessCheck && usesLocalVPN && !hasPortOverride
+    }
 }
