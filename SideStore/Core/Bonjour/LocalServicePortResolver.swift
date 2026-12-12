@@ -45,10 +45,10 @@ enum LocalServicePortResolver {
             for candidate in candidates {
                 group.addTask {
                     guard let resolution = await LocalServicePortResolver.resolve(candidate, timeout: resolveTimeout) else {
-                        debugLog("[LocalServicePortResolver] '\(candidate.name)' (loopback: \(candidate.isOnLoopbackInterface)) did not resolve")
+                        debugLog("[LocalServicePortResolver] candidate (loopback: \(candidate.isOnLoopbackInterface)) did not resolve")
                         return nil
                     }
-                    debugLog("[LocalServicePortResolver] '\(candidate.name)' (loopback: \(candidate.isOnLoopbackInterface)) -> port \(resolution.port) via \(resolution.source), addresses: \(resolution.addresses)")
+                    debugLog("[LocalServicePortResolver] candidate (loopback: \(candidate.isOnLoopbackInterface)) resolved to port \(resolution.port) via \(resolution.source); \(resolution.addresses.count) addresses")
                     return LocalServicePortSelection.Instance(
                         name: candidate.name,
                         port: resolution.port,
@@ -80,7 +80,7 @@ enum LocalServicePortResolver {
     private static func browse(type: String, timeout: TimeInterval) async -> [Candidate] {
         let parameters = NWParameters.tcp
         parameters.includePeerToPeer = true
-        let browser = NWBrowser(for: .bonjour(type: type, domain: nil), using: parameters)
+        let browser = NWBrowser(for: .bonjour(type: type, domain: "local."), using: parameters)
 
         return await withCheckedContinuation { continuation in
             let collector = BrowseCollector(browser: browser, continuation: continuation)
@@ -101,7 +101,7 @@ enum LocalServicePortResolver {
                         isOnLoopbackInterface: result.interfaces.contains { $0.type == .loopback || $0.name.hasPrefix("lo") }
                     )
                 }
-                debugLog("[LocalServicePortResolver] browse results: \(candidates.map { "'\($0.name)' (loopback: \($0.isOnLoopbackInterface))" })")
+                debugLog("[LocalServicePortResolver] browse results: \(candidates.count) candidates, \(candidates.filter { $0.isOnLoopbackInterface }.count) on loopback")
                 collector.update(candidates)
             }
 
@@ -176,7 +176,7 @@ private final class InstanceResolver: NSObject, NetServiceDelegate, @unchecked S
     }
 
     func start(_ candidate: LocalServicePortResolver.Candidate, timeout: TimeInterval) {
-        let type = candidate.type.hasSuffix(".") ? candidate.type : candidate.type + "."
+        let type = candidate.type.hasSuffix(".") ? String(candidate.type.dropLast()) : candidate.type
         let domain = candidate.domain.isEmpty ? "local." : (candidate.domain.hasSuffix(".") ? candidate.domain : candidate.domain + ".")
 
         // NetService delivers its callbacks on the run loop it is scheduled on.
@@ -212,7 +212,7 @@ private final class InstanceResolver: NSObject, NetServiceDelegate, @unchecked S
             case .ready, .waiting:
                 self?.finishIfResolved(connection?.currentPath?.remoteEndpoint, source: "connection \(state)")
             case .failed(let error):
-                debugLog("[LocalServicePortResolver] connection to '\(candidate.name)' failed: \(error)")
+                debugLog("[LocalServicePortResolver] connection candidate (loopback: \(candidate.isOnLoopbackInterface)) failed: \(error)")
             default:
                 break
             }
@@ -258,6 +258,6 @@ private final class InstanceResolver: NSObject, NetServiceDelegate, @unchecked S
     }
 
     func netService(_ sender: NetService, didNotResolve errorDict: [String: NSNumber]) {
-        debugLog("[LocalServicePortResolver] SRV resolution of '\(sender.name)' failed: \(errorDict)")
+        debugLog("[LocalServicePortResolver] SRV resolution failed: \(errorDict)")
     }
 }

@@ -58,53 +58,29 @@ var ddiMountPath: String {
     FileManager.default.documentsDirectory.absoluteString
 }
 
-private func resolveDiscoveredRemotePairingPort() async -> UInt16? {
-    guard UserDefaults.standard.isAutoRetryRemotePairingPortEnabled else {
-        return nil
-    }
-    let overridePort = UserDefaults.standard.remotePairingPortOverride
-    if overridePort > 0 && overridePort <= 65535 {
-        return UInt16(overridePort)
-    }
-    if let port = await LocalServicePortResolver.resolvePort(
-        ofType: AppConstants.Minimuxer.remotePairingDaemonServiceType,
-        browseTimeout: AppConstants.Bonjour.defaultDiscoveryTimeout,
-        resolveTimeout: AppConstants.Bonjour.servicePortResolveTimeout
-    ) {
-        debugLog("[SideStore] Discovered RemotePairing port via Bonjour: \(port)")
-        UserDefaults.standard.lastDiscoveredRemotePairingPort = Int(port)
-        return port
-    }
-    return nil
+private let remotePairingPortLookup = RemotePairingPortLookup()
+
+private var manualRemotePairingPort: UInt16? {
+    guard let port = UInt16(exactly: UserDefaults.standard.remotePairingPortOverride), port > 0 else { return nil }
+    return port
 }
 
-private var lastRemotePairingPortResolveTime: Date = .distantPast
-private var activeRemotePairingPortResolveTask: Task<UInt16?, Never>?
-
-private func resolveDiscoveredRemotePairingPortThrottled() async -> UInt16? {
-    let overridePort = UserDefaults.standard.remotePairingPortOverride
-    if overridePort > 0 && overridePort <= 65535 {
-        return UInt16(overridePort)
+private func resolveDiscoveredRemotePairingPort(retryingFailedPort failedPort: UInt16? = nil) async -> UInt16? {
+    guard UserDefaults.standard.isAutoRetryRemotePairingPortEnabled else { return nil }
+    if let port = manualRemotePairingPort { return port }
+    let discovered = await remotePairingPortLookup.resolve(retryingFailedPort: failedPort) {
+        await LocalServicePortResolver.resolvePort(
+            ofType: AppConstants.Minimuxer.remotePairingDaemonServiceType,
+            browseTimeout: AppConstants.Bonjour.defaultDiscoveryTimeout,
+            resolveTimeout: AppConstants.Bonjour.servicePortResolveTimeout
+        )
     }
-
-    let now = Date()
-    guard now.timeIntervalSince(lastRemotePairingPortResolveTime) > 5.0 else {
-        return nil
+    guard UserDefaults.standard.isAutoRetryRemotePairingPortEnabled else { return nil }
+    if let port = manualRemotePairingPort { return port }
+    if let discovered {
+        UserDefaults.standard.lastDiscoveredRemotePairingPort = Int(discovered)
     }
-
-    if let inFlight = activeRemotePairingPortResolveTask {
-        return await inFlight.value
-    }
-
-    let task = Task<UInt16?, Never> {
-        defer {
-            activeRemotePairingPortResolveTask = nil
-            lastRemotePairingPortResolveTime = Date()
-        }
-        return await resolveDiscoveredRemotePairingPort()
-    }
-    activeRemotePairingPortResolveTask = task
-    return await task.value
+    return discovered
 }
 
 private func isRetriableRemotePairingError(_ error: Error) -> Bool {
@@ -147,20 +123,33 @@ private func isEndpointRelatedRemotePairingError(_ error: Error) -> Bool {
     return false
 }
 
-private func withRemotePairingRetry<T>(_ operation: () async throws -> T) async throws -> T {
+private func withRemotePairingRetry<T>(isReadinessCheck: Bool = false, _ operation: () async throws -> T) async throws -> T {
     do {
         return try await operation()
     } catch {
+        // A known local peer whose TCP port stopped responding is reported as invalidVPN.
+        let retryVPNFailure: Bool
+        if let failure = error as? OperationError, case .invalidVPN = failure {
+            retryVPNFailure = EndpointRecoveryPolicy.shouldRetryVPNFailure(
+                isReadinessCheck: isReadinessCheck,
+                usesLocalVPN: ConnectionConfig.shared.useLocalVPN,
+                hasPortOverride: manualRemotePairingPort != nil
+            )
+        } else {
+            retryVPNFailure = false
+        }
+
         guard UserDefaults.standard.isAutoRetryRemotePairingPortEnabled,
               minimuxer.gateway.pairingFileType == .rppairing,
-              isRetriableRemotePairingError(error) else 
+              retryVPNFailure || isRetriableRemotePairingError(error) else
         {
             throw error
         }
 
+        let failedPort = isReadinessCheck ? remotePairingPortCache : nil
         let portChanged: Bool
-        if let newPort = await resolveDiscoveredRemotePairingPortThrottled(), newPort != remotePairingPortCache {
-            debugLog("[SideStore] Operation failed with retriable error (\(error)), updating RemotePairing port from \(remotePairingPortCache) -> \(newPort) and retrying...")
+        if let newPort = await resolveDiscoveredRemotePairingPort(retryingFailedPort: failedPort), newPort != remotePairingPortCache {
+            debugLog("[RemotePairingRecovery] Updating RemotePairing port from \(remotePairingPortCache) -> \(newPort) before retrying (readiness check: \(isReadinessCheck))")
             remotePairingPortCache = newPort
             minimuxer.set(MinimuxerParams(remotePairingPort: newPort))
             portChanged = true
@@ -170,14 +159,14 @@ private func withRemotePairingRetry<T>(_ operation: () async throws -> T) async 
 
         let shouldForceRefresh = EndpointRecoveryPolicy.shouldForceRefresh(
             portChanged: portChanged,
-            errorIsEndpointRelated: isEndpointRelatedRemotePairingError(error)
+            errorIsEndpointRelated: retryVPNFailure || isEndpointRelatedRemotePairingError(error)
         )
 
         guard shouldForceRefresh else {
             throw error
         }
 
-        debugLog("[SideStore] Forcing endpoint refresh before retrying after error: \(error)")
+        debugLog("[RemotePairingRecovery] Forcing endpoint refresh before retrying (readiness check: \(isReadinessCheck))")
         await minimuxer.network.refreshEndpoint(force: true)
 
         return try await operation()
@@ -209,6 +198,7 @@ func bindConnectionConfig() async {
         setOverrideTunnelPeerReachable: { value in Task { @MainActor in config.overrideTunnelPeerReachable = value } },
         getConnectionMode: { config.useLocalVPN ? .localVPN : .remoteServer },
         resolveServicePort: { failed in
+            debugLog("[RemotePairingRecovery] Probe failed for protocol \(failed.protocolType) on port \(failed.port) (auto enabled: \(UserDefaults.standard.isAutoRetryRemotePairingPortEnabled), manual override: \(manualRemotePairingPort != nil))")
             guard UserDefaults.standard.isAutoRetryRemotePairingPortEnabled else {
                 return failed
             }
@@ -251,7 +241,7 @@ public func ensureMinimuxerReady() async throws {
         if !bootCompleted {
             debugLog("[SideStore] Boot completion wait timed out; checking minimuxer readiness.")
         }
-        try await withRemotePairingRetry {
+        try await withRemotePairingRetry(isReadinessCheck: true) {
             if case .failure(let error) = await isMinimuxerReady() {
                 throw error.asOperationError
             }
@@ -295,10 +285,20 @@ func minimuxerStart(_ pairingFile: String, preferred: PairingProtocol? = nil) as
     await bindConnectionConfig()
     await minimuxer.network.start()
     #else
+    let wasUnconfigured = minimuxer.gateway.pairingFileType == .unknown
     await bindConnectionConfig()
     debugLog("[SideStore] minimuxerStart(pairingFile) invoked")
     try await withRemotePairingRetry {
         try await minimuxer.core.start(pairingFile: pairingFile, mountPath: ddiMountPath, preferred: preferred)
+    }
+    // Binding probes the default port before the gateway knows the pairing protocol.
+    if EndpointRecoveryPolicy.shouldRefreshAfterStart(
+        wasUnconfigured: wasUnconfigured,
+        isRemotePairing: minimuxer.gateway.pairingFileType == .rppairing,
+        usesLocalVPN: ConnectionConfig.shared.useLocalVPN
+    ) {
+        debugLog("[RemotePairingRecovery] Checking the endpoint after loading RemotePairing")
+        await minimuxer.network.refreshEndpoint(force: true)
     }
     #endif
 }

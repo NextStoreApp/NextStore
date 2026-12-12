@@ -19,4 +19,34 @@ final class EndpointRecoveryPolicyTests: XCTestCase {
             EndpointRecoveryPolicy.shouldForceRefresh(portChanged: false, errorIsEndpointRelated: false)
         )
     }
+
+    func testRefreshAfterStartRequiresUnconfiguredRemotePairingWithLocalVPN() {
+        XCTAssertTrue(
+            EndpointRecoveryPolicy.shouldRefreshAfterStart(wasUnconfigured: true, isRemotePairing: true, usesLocalVPN: true)
+        )
+        XCTAssertFalse(
+            EndpointRecoveryPolicy.shouldRefreshAfterStart(wasUnconfigured: false, isRemotePairing: true, usesLocalVPN: true)
+        )
+        XCTAssertFalse(
+            EndpointRecoveryPolicy.shouldRefreshAfterStart(wasUnconfigured: true, isRemotePairing: false, usesLocalVPN: true)
+        )
+        XCTAssertFalse(
+            EndpointRecoveryPolicy.shouldRefreshAfterStart(wasUnconfigured: true, isRemotePairing: true, usesLocalVPN: false)
+        )
+    }
+
+    func testVPNFailureRetryRequiresReadinessLocalVPNAndNoPortOverride() {
+        XCTAssertTrue(
+            EndpointRecoveryPolicy.shouldRetryVPNFailure(isReadinessCheck: true, usesLocalVPN: true, hasPortOverride: false)
+        )
+        XCTAssertFalse(
+            EndpointRecoveryPolicy.shouldRetryVPNFailure(isReadinessCheck: false, usesLocalVPN: true, hasPortOverride: false)
+        )
+        XCTAssertFalse(
+            EndpointRecoveryPolicy.shouldRetryVPNFailure(isReadinessCheck: true, usesLocalVPN: false, hasPortOverride: false)
+        )
+        XCTAssertFalse(
+            EndpointRecoveryPolicy.shouldRetryVPNFailure(isReadinessCheck: true, usesLocalVPN: true, hasPortOverride: true)
+        )
+    }
 }

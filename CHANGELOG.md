@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Give the Sources button in Browse more room for its icon and label on iOS, and keep the Sources add button from jumping in size when the screen opens on iOS 26 and later.
 - Open the main tabs as soon as the local database is ready, without the empty launch tab or a separate loading screen.
 - Device endpoint: recover automatically when the RemotePairing port changes or the device endpoint was cleared, instead of requiring a reboot.
-- Device endpoint: find the RemotePairing port this iPhone actually advertises after it moves away from 49152. Discovery now reads the port from the Bonjour SRV record, as Network Discovery does, and ignores other Apple devices on the network, so refresh no longer fails with DeviceEndpointNotInitialized until a reboot.
+- Device endpoint: look up the local RemotePairing port from Bonjour after a failed probe. Recheck the configured port once the pairing file loads and retry the readiness check if a previously reachable Local VPN peer stops answering.
 - Wait for app startup before checking device readiness so a cold-start Shortcut does not fail just because minimuxer is still starting.
 - Pairing: with both files present and nothing preferred, Remote Pairing is chosen on iOS 17+ (Lockdown below).
 - Pairing: a combined pairing file (Remote Pairing + Lockdown, as iLoader writes) is accepted instead of failing with "The pairing file format is ambiguous".
